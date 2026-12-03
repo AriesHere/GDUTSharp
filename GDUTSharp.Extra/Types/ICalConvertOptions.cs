@@ -30,7 +30,7 @@ public sealed class ICalConvertOptions<T>
             课程名称：{schedule.Name}
             校区：{schedule.Campus}
             地点：{schedule.Location}
-            监考老师：{schedule.Teachers}
+            监考老师：{string.Join(",", schedule.Teachers)}
             考试类别：{schedule.ExamType}
             安排类型：{schedule.ScheduleType}
             考试形式：{schedule.Format}
