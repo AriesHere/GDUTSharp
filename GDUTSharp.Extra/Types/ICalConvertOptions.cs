@@ -57,15 +57,19 @@ public sealed class ICalConvertOptions<T>
     /// <remarks>仅在转换时调用</remarks>
     public Alarm? GetAlarm(T source)
     {
-        var result = Alarm;
         if (SetAlarmFunc is not null)
         {
+            Alarm? result = null;
             foreach (var item in SetAlarmFunc.GetInvocationList())
             {
-                result = (item as Func<T, Alarm?>)?.Invoke(source) ?? result;
+                if ((item as Func<T, Alarm?>)?.Invoke(source) is { } r)
+                {
+                    result = r;
+                }
             }
+            return result ?? Alarm;
         }
-        return result;
+        return Alarm;
     }
 
     #endregion
