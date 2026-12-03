@@ -25,7 +25,10 @@ public sealed class ICalConvertOptions<T>
     /// <summary><see cref="GetDescriptionFunc"/> 的默认实现</summary>
     public static string GetDescription(T item) => item switch
     {
-        Lesson lesson => lesson.Profile,
+        Lesson lesson => $"""
+            周次：{lesson.Week}
+            简介：{lesson.Profile}
+            """,
         ExamSchedule schedule => $"""
             课程名称：{schedule.Name}
             校区：{schedule.Campus}

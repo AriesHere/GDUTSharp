@@ -22,7 +22,7 @@ public static class Extensions
             List<CalendarEvent> result = [];
             List<(TimeOnly, TimeOnly)> temp = [];
             if (opt.IsMergeIfContinuous)
-                temp.Add(new(opt.Sessions[lesson.Sessions[0] - 1].StartTime, opt.Sessions[lesson.Sessions[0] - 1].EndTime));
+                temp.Add(new(opt.Sessions[lesson.Sessions[0] - 1].StartTime, opt.Sessions[lesson.Sessions[^1] - 1].EndTime));
             else foreach (var item in lesson.Sessions)
                 temp.Add(new(opt.Sessions[item - 1].StartTime, opt.Sessions[item - 1].EndTime));
 
