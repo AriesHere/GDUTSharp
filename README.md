@@ -47,7 +47,8 @@ AppHost.Start();
 LoginInfo testLoginInfo = new() { UserName = "", Password = "" };
 var cookies = new CookieContainer();
 var jxfw = AppHost.Services.GetRequiredService<IAcademicAffairsService>();
-var term = jxfw.GetTerm(cookies).Result;    // 获取学期
+if (!await jxfw.Login(cookies, loginInfo)) return;                          // 登录失败
+var term = jxfw.GetTerm(cookies).Result;                                    // 获取学期
 if (term is not null && await jxfw.GetLessons(cookies, term) is { } lessons)// 获取课程
 {
     // 以下是 GDUTSharp.Extra 的功能之一：导出课程为 iCalendar 文件以便于导入其它日历程序中
@@ -61,11 +62,11 @@ if (term is not null && await jxfw.GetLessons(cookies, term) is { } lessons)// �
         IsMergeIfContinuous = true,
     };
     // 为早八设置特殊提醒（会覆盖上文的 alarm）
-    opt.SetAlarmFunc += (lesson) => lesson.Sessions.Any(i => i == 1) ? null : new()
+    opt.SetAlarmFunc += (lesson) => lesson.Sessions.Any(i => i == 1) ? new()
     {
         Trigger = new(new Duration(minutes: -40)),
         Action = AlarmAction.Display,
-    };
-    await File.WriteAllTextAsync("path/to/file", lessons.ToCalendarString(opt));
+    } : null;
+    await lessons.WriteAsICS("path/to/file", opt);
 }
 ```
