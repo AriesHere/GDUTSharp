@@ -63,8 +63,9 @@ public class ExamScheduleDto
     public string sjbh { get; set; } = string.Empty;
 
     /// <summary>考试形式</summary>
-    /// <remarks> TODO: 我只见过闭卷考试，这个值是 0，开卷不清楚 </remarks>
-    public string ksxs { get; set; } = string.Empty;
+    /// <remarks>闭卷是 0，开卷是 1</remarks>
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
+    public int ksxs { get; set; } = 0;
 
     /// <summary>考场</summary>
     public string kscdmc { get; set; } = string.Empty;
@@ -83,7 +84,7 @@ public class ExamScheduleDto
             ScheduleType = dto.ksaplxmc,
             Name = dto.kcmc,
             ExamPaperNumber = dto.sjbh,
-            Format = dto.ksxs,
+            Format = (ExamFormat)dto.ksxs,
             Location = dto.kscdmc,
         };
         var temp = dto.kssj.Split("--");

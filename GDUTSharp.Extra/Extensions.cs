@@ -280,7 +280,12 @@ public static class Extensions
                     es.EndTime,
                     es.ExamType,
                     es.ScheduleType,
-                    es.Format,
+                    es.Format switch
+                    {
+                        ExamFormat.ClosedBook => "闭卷",
+                        ExamFormat.OpenBook => "开卷",
+                        _ => $"未知数据 {es.Format}",
+                    },
                     es.ExamPaperNumber,
                 ];
             ws.FillDataToWrokSheet<ExamSchedule>(
