@@ -23,6 +23,17 @@ public interface IAcademicAffairsService
         LoginType loginType = LoginType.AuthServer,
         CancellationToken token = default);
 
+    /// <summary>发送验证码（用于找回密码）</summary>
+    /// <returns>若学号或手机号码输入有误或执行时抛出异常，返回 false，否则返回 true 且目标手机号码将会收到验证码</returns>
+    public Task<bool> GetResetPWVertificationCode(CookieContainer cookies, string studentId, string phoneNumber, CancellationToken token = default);
+
+    /// <summary>找回密码</summary>
+    /// <remarks>
+    /// <paramref name="verificationCode"/> 需通过 <see cref="GetResetPWVertificationCode"/> 获取<br/>
+    /// <paramref name="captcha"/> 需通过 <see cref="GetCaptcha"/> 获取
+    /// </remarks>
+    public Task<bool> ResetPassword(CookieContainer cookies, string studentId, string phoneNumber, string verificationCode, string captcha, CancellationToken token = default);
+
     /// <summary>学期信息</summary>
     public Task<Term?> GetTerm(CookieContainer cookies, CancellationToken token = default);
 

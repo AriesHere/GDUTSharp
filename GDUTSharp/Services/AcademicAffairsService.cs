@@ -76,6 +76,16 @@ public class AcademicAffairsService(
         return r;
     }
 
+    protected virtual byte[] EncryptEcb(byte[] plaintext, byte[] key)
+    {
+        using Aes aes = Aes.Create();
+        aes.Key = key;
+        aes.Mode = CipherMode.ECB;
+        aes.Padding = PaddingMode.PKCS7;
+        using ICryptoTransform encryptor = aes.CreateEncryptor();
+        return encryptor.TransformFinalBlock(plaintext, 0, plaintext.Length);
+    }
+
     public virtual async Task<byte[]?> GetCaptcha(CookieContainer cookies, CancellationToken token = default)
     {
         try
@@ -165,6 +175,62 @@ public class AcademicAffairsService(
         {
             request?.Dispose();
             response?.Dispose();
+        }
+    }
+
+    public virtual async Task<bool> GetResetPWVertificationCode(CookieContainer cookies, string studentId, string phoneNumber, CancellationToken token = default)
+    {
+        try
+        {
+            var content = new Dictionary<string, string>
+            {
+                { "account", studentId },
+                { "phoneNumber", phoneNumber },
+            };
+            using var request = ICommonClient.CreateRequest(HttpMethod.Post, GSConst.AcademicAffairsUnderResetPWVertificationCode, content);
+            using var response = await _client.SendAsync(cookies, request, false, token);
+            string responseContent = await response.Content.ReadAsStringAsync(token);
+            // 成功或失败的内容：
+            // {"code":0,"data":null,"message":"短信验证码发送成功，请注意查收！5分钟内有效！"}
+            // {"code":-1,"data":null,"message":"账号(身份证号)或手机号码输入有误，请检查后重新输入！"}
+            // {"code":-1,"data":null,"message":"短信验证码已发送，如未收到，请5分钟后重试！"}
+            return responseContent.Contains('0');
+        }
+        catch (Exception e)
+        {
+            Log.GetVertificationCodeFailed(_logger, e);
+            return false;
+        }
+    }
+
+    public virtual async Task<bool> ResetPassword(CookieContainer cookies, string studentId, string phoneNumber, string verificationCode, string captcha, CancellationToken token = default)
+    {
+        try
+        {
+            var sb = new StringBuilder();
+            sb.Append(captcha).Append(captcha).Append(captcha).Append(captcha);
+            var plaintext = captcha.ToBytes();
+            var cipher = EncryptEcb(plaintext, sb.ToString().ToBytes());
+            var mmtip = Convert.ToHexString(cipher).ToLowerInvariant();
+
+            var content = new Dictionary<string, string>
+            {
+                { "account", studentId },
+                { "mmtip", mmtip },
+                { "verifycode", captcha },
+                { "phoneNumber", phoneNumber },
+                { "messageVerifycode", verificationCode }
+            };
+            using var request = ICommonClient.CreateRequest(HttpMethod.Post, GSConst.AcademicAffairsUnderResetPWVertificationCode, content);
+            using var response = await _client.SendAsync(cookies, request, false, token);
+            string responseContent = await response.Content.ReadAsStringAsync(token);
+            _logger.LogInformation("重置密码结果:{Result}", responseContent);
+            throw new NotImplementedException();
+        }
+        catch (Exception e)
+        {
+            Log.ResetPasswordFailed(_logger, e);
+            return false;
         }
     }
 

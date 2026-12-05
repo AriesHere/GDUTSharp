@@ -32,6 +32,12 @@ public static class GSConst
     /// <remarks>在末尾补充 Unix 毫秒时间戳</remarks>
     public const string AcademicAffairsUnderCaptcha = "https://jxfw.gdut.edu.cn/yzm?d=";
 
+    /// <summary>本科生获取重置密码验证码</summary>
+    public const string AcademicAffairsUnderResetPWVertificationCode = "https://jxfw.gdut.edu.cn/new/fetchmm/sendShortMessage";
+
+    /// <summary>本科生重置密码</summary>
+    public const string AcademicAffairsUnderResetPassword = "https://jxfw.gdut.edu.cn/new/fetchmm";
+
     /// <summary>本科生获取学期代码</summary>
     public const string AcademicAffairsUnderTerm = "https://jxfw.gdut.edu.cn/xsksap!ksapList.action";
 

@@ -28,6 +28,14 @@ public static partial class Log
     [LoggerMessage(LogLevel.Error, "未登录或登录状态失效")]
     public static partial void LoginStatusInvalid(ILogger logger);
 
+    /// <summary>尝试获取验证码时抛出异常</summary>
+    [LoggerMessage(LogLevel.Error, "尝试获取验证码时抛出异常。")]
+    public static partial void GetVertificationCodeFailed(ILogger logger, Exception? ex);
+
+    /// <summary>尝试重置密码时抛出异常</summary>
+    [LoggerMessage(LogLevel.Error, "尝试重置密码时抛出异常。")]
+    public static partial void ResetPasswordFailed(ILogger logger, Exception? ex);
+
     /// <summary>忽略非法 Set-Cookie</summary>
     [LoggerMessage(LogLevel.Warning, "忽略非法 Set-Cookie: {Cookie}")]
     public static partial void IgnoreInvalidSetCookie(ILogger logger, string? cookie, Exception? ex);
