@@ -34,3 +34,9 @@ public partial class Lesson
 
     public Term Term { get; set; } = new();
 }
+
+public static class LessonHelper {
+    public static bool SessionsStartsWith(this Lesson lesson, int i) => lesson.Sessions.Count != 0 && lesson.Sessions[0] == i;
+
+    public static bool SessionsEndsWith(this Lesson lesson, int i) => lesson.Sessions.Count != 0 && lesson.Sessions[^1] == i;
+}
