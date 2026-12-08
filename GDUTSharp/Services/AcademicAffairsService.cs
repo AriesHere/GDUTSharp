@@ -31,14 +31,12 @@ public class AcademicAffairsService(
     IOptions<AcademicAffairsServiceOptions> options,
     ILogger<AcademicAffairsService> logger,
     ICommonClient client,
-    IAuthService authService,
-    ISecurityService security)
+    IAuthService authService)
     : IAcademicAffairsService
 {
     protected readonly ILogger<AcademicAffairsService> _logger = logger;
     protected readonly ICommonClient _client = client;
     protected readonly IAuthService _authService = authService;
-    protected readonly ISecurityService _security = security;
     protected readonly int _maxPage = options.Value.MaxPage;
     protected readonly int _itemPerRequest = options.Value.ItemPerRequest;
     protected const int IvLength = 16;
@@ -74,16 +72,6 @@ public class AcademicAffairsService(
             }
         }
         return r;
-    }
-
-    protected virtual byte[] EncryptEcb(byte[] plaintext, byte[] key)
-    {
-        using Aes aes = Aes.Create();
-        aes.Key = key;
-        aes.Mode = CipherMode.ECB;
-        aes.Padding = PaddingMode.PKCS7;
-        using ICryptoTransform encryptor = aes.CreateEncryptor();
-        return encryptor.TransformFinalBlock(plaintext, 0, plaintext.Length);
     }
 
     public virtual async Task<byte[]?> GetCaptcha(CookieContainer cookies, CancellationToken token = default)
@@ -142,16 +130,12 @@ public class AcademicAffairsService(
                                 Log.CaptchaFailed(_logger, null);
                                 return false;
                             }
-                            StringBuilder sb = new();
-                            sb.Append(loginInfo.Captcha)
-                              .Append(loginInfo.Captcha)
-                              .Append(loginInfo.Captcha)
-                              .Append(loginInfo.Captcha);
+                            var plaintext = loginInfo.Captcha.Repeat(4).ToBytes();
                             var content = new Dictionary<string, string>
                             {
                                 { "account", loginInfo.UserName },
                                 { "pwd", Convert.ToHexString(
-                                    _security.Encrypt(loginInfo.Password.ToBytes(), sb.ToString().ToBytes(), RandomNumberGenerator.GetBytes(IvLength))) },
+                                    CryptoHelper.AES_CBC_PKCS7_Encrypt(loginInfo.Password.ToBytes(), plaintext, RandomNumberGenerator.GetBytes(IvLength))) },
                                 { "verifycode", loginInfo.Captcha },
                             };
                             request = ICommonClient.CreateRequest(
@@ -207,12 +191,9 @@ public class AcademicAffairsService(
     {
         try
         {
-            var sb = new StringBuilder();
-            sb.Append(captcha).Append(captcha).Append(captcha).Append(captcha);
-            var plaintext = captcha.ToBytes();
-            var cipher = EncryptEcb(plaintext, sb.ToString().ToBytes());
+            var captchaBytes = captcha.ToBytes();
+            var cipher = CryptoHelper.AES_ECB_PKCS7_Encrypt(captchaBytes, captchaBytes.Repeat(4));
             var mmtip = Convert.ToHexString(cipher).ToLowerInvariant();
-
             var content = new Dictionary<string, string>
             {
                 { "account", studentId },

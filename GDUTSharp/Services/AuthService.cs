@@ -12,14 +12,13 @@ using Microsoft.Extensions.Logging;
 namespace GDUTSharp.Services;
 
 [RegisterToDI(nameof(IAuthService))]
-public class AuthService(ILogger<AuthService> logger, ICommonClient client, ISecurityService security) : IAuthService
+public class AuthService(ILogger<AuthService> logger, ICommonClient client) : IAuthService
 {
     protected readonly ILogger<AuthService> _logger = logger;
     protected readonly ICommonClient _client = client;
-    protected readonly ISecurityService _security = security;
     protected const int PrefixLength = 64;
     protected const int IvLength = 16;
-    /// <remarks>疑似只接受此字符集</remarks>
+    /// <remarks>疑似 iv 只接受此字符集</remarks>
     protected const string AesChars = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678";
 
     #region 加密
@@ -68,8 +67,8 @@ public class AuthService(ILogger<AuthService> logger, ICommonClient client, ISec
         var pwdEncryptSalt = html.Extract("id=\"pwdEncryptSalt\" value=\"", '"', out var cur);
         var execution = html.Extract("name=\"execution\" value=\"", '"', out _, cur);
         formData["username"] = loginInfo.UserName;
-        formData["password"] = Convert.ToBase64String(
-            _security.Encrypt(this.PrefixProcess(loginInfo.Password), pwdEncryptSalt.ToBytes(), GenIV()));
+        formData["password"] = 
+            CryptoHelper.AES_CBC_PKCS7_Encrypt(this.PrefixProcess(loginInfo.Password), pwdEncryptSalt.ToBytes(), GenIV()).ToBase64();
         formData["captcha"] = "";
         formData["rememberMe"] = loginInfo.RememberMe.ToString().ToLower();
         formData["_eventId"] = "submit";
@@ -221,7 +220,7 @@ public class AuthService(ILogger<AuthService> logger, ICommonClient client, ISec
         try
         {
             string json = JsonSerializer.Serialize(payload, AppJsonContext.Context.SliderPayloadDto);
-            string sign = Convert.ToBase64String(_security.Encrypt(this.PrefixProcess(json), safeSecure, RandomNumberGenerator.GetBytes(16)));
+            string sign = CryptoHelper.AES_CBC_PKCS7_Encrypt(this.PrefixProcess(json), safeSecure, GenIV()).ToBase64();
             var content = new Dictionary<string, string> { {"sign", sign} };
             using var request = ICommonClient.CreateRequest(HttpMethod.Post, GSConst.AuthServerVerifyCaptcha, content);
             using var response = await _client.SendAsync(cookies, request, false, token);

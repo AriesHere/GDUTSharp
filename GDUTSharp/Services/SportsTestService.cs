@@ -9,11 +9,10 @@ using Microsoft.Extensions.Logging;
 namespace GDUTSharp.Services;
 
 [RegisterToDI(nameof(ISportsTestService))]
-public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient client, ISecurityService security) : ISportsTestService
+public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient client) : ISportsTestService
 {
     protected ILogger<SportsTestService> _logger = logger;
     protected ICommonClient _client = client;
-    protected ISecurityService _security = security;
     protected const int IvLength = 16;
 
     public virtual async Task<byte[]?> GetCaptcha(CookieContainer cookies, CancellationToken token = default)
@@ -105,7 +104,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
                 { "__VIEWSTATE", viewState },
                 { "__VIEWSTATEGENERATOR", viewStateGenerator },
                 { "username", loginInfo.UserName },
-                { "password", Convert.ToBase64String(_security.Encrypt(loginInfo.Password.ToBytes(), key, iv)) },
+                { "password", CryptoHelper.AES_CBC_PKCS7_Encrypt(loginInfo.Password.ToBytes(), key, iv).ToBase64() },
                 { "vercode", loginInfo.Captcha },
                 { "drpRole", "2" },
                 { "BtnSubmit", btnSubmit },
