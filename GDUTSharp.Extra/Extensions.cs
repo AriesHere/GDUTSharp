@@ -22,11 +22,7 @@ public static class Extensions
             List<CalendarEvent> result = [];
             List<(TimeOnly, TimeOnly)> temp = [];
             if (opt.IsMergeIfContinuous)
-            {
-                var groups = lesson.Sessions.SplitIntoConsecutiveGroups();
-                foreach (var item in groups)
-                    temp.Add(new(opt.Sessions[item[0] - 1].StartTime, opt.Sessions[item[^1] - 1].EndTime));
-            }
+                temp.Add(new(opt.Sessions[lesson.Sessions[0] - 1].StartTime, opt.Sessions[lesson.Sessions[^1] - 1].EndTime));
             else foreach (var item in lesson.Sessions)
                 temp.Add(new(opt.Sessions[item - 1].StartTime, opt.Sessions[item - 1].EndTime));
 
@@ -35,31 +31,17 @@ public static class Extensions
                 CalendarEvent c = new()
                 {
                     Summary = lesson.Name,
-                    Description = lesson.Profile,
+                    Description = opt.GetDescriptionFunc.Invoke(lesson),
                     Location = lesson.Location,
+                    Categories = opt.Categories,
                 };
                 // time
-                DateTime dtStart;
-                DateTime dtEnd;
-                if (lesson.Date is { })
-                {
-                    dtStart = lesson.Date.ToDateTime(start);
-                    dtEnd = lesson.Date.ToDateTime(end);
-                }
-                else
-                {
-                    if (opt.StartDate is not null)
-                    {
-                        dtStart = opt.StartDate.Value.ToDateTime(start).AddDays(lesson.Week * 7 + lesson.DayOfWeek - 1);
-                        dtEnd = opt.StartDate.Value.ToDateTime(end).AddDays(lesson.Week * 7 + lesson.DayOfWeek - 1);
-                    }
-                    else
-                    {
-                        throw new InvalidDataException("Unable to get DateTime");
-                    }
-                }
-                c.Start = new(dtStart);
-                c.End = new(dtEnd);
+                var date = lesson.Date == DateOnly.MinValue
+                    ? opt.StartDate ?? throw new InvalidDataException("Unable to get DateTime")
+                    : lesson.Date;
+                var offset = lesson.Date == DateOnly.MinValue ? lesson.Week * 7 + lesson.DayOfWeek - 1 : 0;
+                c.Start = new(date.ToDateTime(start).AddDays(offset));
+                c.End = new(date.ToDateTime(end).AddDays(offset));
 
                 if (opt.GetAlarm(lesson) is { } alarm)
                 {
@@ -71,21 +53,25 @@ public static class Extensions
         }
     }
 
-    // List<Lesson>
-    extension(List<Lesson> lessonList)
+    // IEnumerable<Lesson>
+    extension(IEnumerable<Lesson> lessons)
     {
         public Calendar ToCalendar(ICalConvertOptions<Lesson> opt)
         {
             Calendar result = new();
-            lessonList.ForEach(l => l.ToCalendarEvent(opt).ForEach(result.Events.Add));
+            var lessonsData = opt.IsReverseOrder ? lessons.Reverse() : lessons;
+            foreach (var item in lessonsData)
+            {
+                item.ToCalendarEvent(opt).ForEach(result.Events.Add);
+            }
             return result;
         }
 
         public string? ToCalendarString(ICalConvertOptions<Lesson> opt) =>
-            new CalendarSerializer().SerializeToString(lessonList.ToCalendar(opt));
+            new CalendarSerializer().SerializeToString(lessons.ToCalendar(opt));
 
         public async Task WriteAsICS(string path, ICalConvertOptions<Lesson> opt) =>
-            await File.WriteAllTextAsync(path, lessonList.ToCalendarString(opt));
+            await File.WriteAllTextAsync(path, lessons.ToCalendarString(opt));
 
         /// <summary>
         /// 解析从教学服务中心导出的课程安排文件
@@ -208,7 +194,7 @@ public static class Extensions
             ws.FillDataToWrokSheet<Lesson>(
                 Helper.WSDesc,
                 new(header, XLColor.LightBlue, true),
-                new(GetContent, lessonList),
+                new(GetContent, lessons),
                 isAdjustToContents,
                 true,
                 isAdjustToContents ? "SimSun" : null);
@@ -226,17 +212,9 @@ public static class Extensions
             CalendarEvent c = new()
             {
                 Summary = schedule.Name,
-                Description = $"""
-                课程名称：{schedule.Name}
-                校区：{schedule.Campus}
-                地点：{schedule.Location}
-                监考老师：{schedule.Teachers}
-                考试类别：{schedule.ExamType}
-                安排类型：{schedule.ScheduleType}
-                考试形式：{schedule.Format}
-                试卷编号：{schedule.ExamPaperNumber}
-                """,
+                Description = opt.GetDescriptionFunc.Invoke(schedule),
                 Location = schedule.Location,
+                Categories = opt.Categories,
                 Start = new(dtStart),
                 End = new(dtEnd),
             };
@@ -248,21 +226,25 @@ public static class Extensions
         }
     }
 
-    // List<ExamSchedule>
-    extension(List<ExamSchedule> scheduleList)
+    // IEnumerable<ExamSchedule>
+    extension(IEnumerable<ExamSchedule> schedules)
     {
         public Calendar ToCalendar(ICalConvertOptions<ExamSchedule> opt)
         {
             Calendar result = new();
-            scheduleList.ForEach(schedule => result.Events.Add(schedule.ToCalendarEvent(opt)));
+            var scheduleData = opt.IsReverseOrder ? schedules.Reverse() : schedules;
+            foreach (var item in scheduleData)
+            {
+                result.Events.Add(item.ToCalendarEvent(opt));
+            }
             return result;
         }
 
         public string? ToCalendarString(ICalConvertOptions<ExamSchedule> opt) =>
-            new CalendarSerializer().SerializeToString(scheduleList.ToCalendar(opt));
+            new CalendarSerializer().SerializeToString(schedules.ToCalendar(opt));
 
         public async Task WriteAsICS(string path, ICalConvertOptions<ExamSchedule> opt) =>
-            await File.WriteAllTextAsync(path, scheduleList.ToCalendarString(opt));
+            await File.WriteAllTextAsync(path, schedules.ToCalendarString(opt));
 
         /// <summary>
         /// 导出为 xlsx 文件
@@ -285,7 +267,7 @@ public static class Extensions
                 "安排类型",
                 "考试形式",
                 "试卷编号",};
-            static IList<object> GetContent(ExamSchedule es) =>
+            static IEnumerable<object> GetContent(ExamSchedule es) =>
                 [
                     es.Name,
                     es.Campus,
@@ -298,13 +280,18 @@ public static class Extensions
                     es.EndTime,
                     es.ExamType,
                     es.ScheduleType,
-                    es.Format,
+                    es.Format switch
+                    {
+                        ExamFormat.ClosedBook => "闭卷",
+                        ExamFormat.OpenBook => "开卷",
+                        _ => $"未知数据 {es.Format}",
+                    },
                     es.ExamPaperNumber,
                 ];
             ws.FillDataToWrokSheet<ExamSchedule>(
                 Helper.WSDesc,
                 new(header, XLColor.LightBlue, true),
-                new(GetContent, scheduleList),
+                new(GetContent, schedules),
                 isAdjustToContents,
                 true,
                 isAdjustToContents ? "SimSun" : null);

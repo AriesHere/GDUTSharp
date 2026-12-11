@@ -9,36 +9,121 @@ using Microsoft.Extensions.Options;
 
 namespace GDUTSharp.Services;
 
-public class CommonClient(ILogger<CommonClient> logger, IHttpClientFactory factory, HttpConcurrencyLimiter concurrencyLimiter) : ICommonClient
+public class CommonClient(
+    ILogger<CommonClient> logger,
+    IOptions<HttpOptions> options,
+    IHttpClientFactory factory,
+    HttpConcurrencyLimiter concurrencyLimiter
+    ) : ICommonClient
 {
     protected readonly ILogger<CommonClient> _logger = logger;
     protected readonly IHttpClientFactory _factory = factory;
     protected readonly HttpConcurrencyLimiter _concurrencyLimiter = concurrencyLimiter;
+    protected readonly int _maxRedirect = options.Value.MaxRedirect;
 
-    public virtual async Task<HttpResponseMessage> SendAsync(CookieContainer cookies, HttpRequestMessage request, CancellationToken cancellationToken = default)
+    public virtual async Task<HttpResponseMessage> SendAsync(
+        CookieContainer? cookies,
+        HttpRequestMessage request,
+        bool allowCrossDomainRedirect = true,
+        CancellationToken token = default)
     {
-        await _concurrencyLimiter.WaitAsync(cancellationToken);
+        await _concurrencyLimiter.WaitAsync(token);
         try
         {
             ArgumentException.ThrowIfNullOrEmpty(request.RequestUri?.ToString(), nameof(request.RequestUri));
-            var cookieHeader = cookies.GetCookieHeader(request.RequestUri);
-            if (!string.IsNullOrEmpty(cookieHeader)) request.Headers.TryAddWithoutValidation("Cookie", cookieHeader);
             using var client = _factory.CreateClient(CommonClientExtensions.ClientName);
-            var response = await client.SendAsync(request, cancellationToken);
-            if (response.Headers.TryGetValues("Set-Cookie", out var setCookieValues))
+            var currentRequest = request;   // 用于在后文决定所有权以及是否需要 Dispose
+            HttpResponseMessage response;
+            var redirectCount = 0;
+            bool isCookiesNotNull = cookies is not null;
+            while (true)
             {
-                foreach (var cookieValue in setCookieValues)
+                cookies?.FillCookies(currentRequest);
+                response = await client.SendAsync(currentRequest, token);
+                cookies?.AddCookies(_logger, response);
+                if (!HttpHelper.IsRedirect(response.StatusCode) || response.Headers.Location is null)
                 {
-                    try { cookies.SetCookies(request.RequestUri, cookieValue); }
-                    catch (Exception e) when (e is CookieException or ArgumentException)
+                    break;
+                }
+                redirectCount++;
+                if (redirectCount > _maxRedirect)
+                {
+                    response.Dispose();
+                    throw new HttpRequestException($"重定向次数超过限制 ({_maxRedirect})，源 URI: {request.RequestUri}，当前 URI：{currentRequest.RequestUri}，目标 URI：{response.Headers.Location}");
+                }
+                var oldUri = currentRequest.RequestUri!;
+                var newUri = response.Headers.Location.IsAbsoluteUri? response.Headers.Location : new Uri(oldUri, response.Headers.Location);
+                if (HttpHelper.IsCrossSite(oldUri, newUri))
+                {
+                    if (allowCrossDomainRedirect) Log.CrossDomainRedirect(_logger, oldUri.AbsoluteUri, newUri.AbsoluteUri, null);
+                    else
                     {
-                        Log.IgnoreInvalidSetCookie(_logger, cookieValue, e);
+                        response.Dispose();
+                        throw new InvalidOperationException($"检测到跨域重定向 {oldUri.AbsoluteUri} -> {newUri.AbsoluteUri}");
                     }
                 }
+                else Log.Redirect(_logger, oldUri.AbsolutePath, newUri.AbsolutePath);
+                var newRequest = await CreateRedirectRequest(currentRequest, newUri, response.StatusCode, token);
+                response.Dispose();
+                if (!ReferenceEquals(currentRequest, request))
+                {
+                    currentRequest.Dispose();
+                }
+                currentRequest = newRequest;
             }
             return response;
         }
-        finally { _concurrencyLimiter.Release(); }
+        finally
+        {
+            _concurrencyLimiter.Release();
+        }
+    }
+
+    protected static async Task<HttpRequestMessage> CreateRedirectRequest(HttpRequestMessage previousRequest, Uri newUri, HttpStatusCode redirectStatus, CancellationToken token)
+    {
+        var method = previousRequest.Method;
+        if (redirectStatus is HttpStatusCode.MovedPermanently
+            or HttpStatusCode.Redirect
+            or HttpStatusCode.SeeOther
+            && method != HttpMethod.Get)
+        {
+            method = HttpMethod.Get;
+        }
+        byte[]? body = null;
+        List<KeyValuePair<string, IEnumerable<string>>>? contentHeaders = null;
+        if (method != HttpMethod.Get && previousRequest.Content is not null)
+        {
+            body = await previousRequest.Content.ReadAsByteArrayAsync(token);
+            contentHeaders = [.. previousRequest.Content.Headers.Select(h => new KeyValuePair<string, IEnumerable<string>>(h.Key, h.Value))];
+        }
+        var newRequest = new HttpRequestMessage(method, newUri);
+        foreach (var header in previousRequest.Headers)
+        {
+            if (header.Key.Equals("Host", StringComparison.OrdinalIgnoreCase) ||
+                header.Key.Equals("Cookie", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            newRequest.Headers.TryAddWithoutValidation(header.Key, header.Value);
+        }
+        if (method != HttpMethod.Get && previousRequest.Content is not null)
+        {
+            newRequest.Content = previousRequest.Content;
+        }
+        if (body is not null)
+        {
+            var newContent = new ByteArrayContent(body);
+            foreach (var header in contentHeaders!)
+            {
+                if (header.Key.Equals("Content-Length", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                newContent.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            }
+            newRequest.Content = newContent;
+        }
+        return newRequest;
     }
 }
 
@@ -67,6 +152,7 @@ public static class CommonClientExtensions
                     MaxConnectionsPerServer = options.MaxConnectionsPerServer,
                     PooledConnectionIdleTimeout = TimeSpan.FromMilliseconds(options.PooledConnectionIdleTimeout),
                     PooledConnectionLifetime = TimeSpan.FromMilliseconds(options.OverallTimeout),
+                    AllowAutoRedirect = false,  // 请勿自动重定向，否则会导致重定向后的 Cookie 无法获取
                 };
                 return handler;
             })
@@ -92,4 +178,8 @@ public class HttpOptions
 
     /// <summary>重试延迟（毫秒）</summary>
     public int RetryDelay { get; set; } = 100;
+
+    /// <summary>最大重定向次数</summary>
+    /// <remarks>不应小于 5，否则某些服务的默认实现会出问题</remarks>
+    public int MaxRedirect { get; set; } = 10;
 }

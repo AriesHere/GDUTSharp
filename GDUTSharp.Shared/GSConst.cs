@@ -32,6 +32,12 @@ public static class GSConst
     /// <remarks>在末尾补充 Unix 毫秒时间戳</remarks>
     public const string AcademicAffairsUnderCaptcha = "https://jxfw.gdut.edu.cn/yzm?d=";
 
+    /// <summary>本科生获取重置密码验证码</summary>
+    public const string AcademicAffairsUnderResetPWVertificationCode = "https://jxfw.gdut.edu.cn/new/fetchmm/sendShortMessage";
+
+    /// <summary>本科生重置密码</summary>
+    public const string AcademicAffairsUnderResetPassword = "https://jxfw.gdut.edu.cn/new/fetchmm";
+
     /// <summary>本科生获取学期代码</summary>
     public const string AcademicAffairsUnderTerm = "https://jxfw.gdut.edu.cn/xsksap!ksapList.action";
 
@@ -80,6 +86,9 @@ public static class GSConst
     /// <summary>图书馆借阅列表</summary>
     public const string LibraryLoanList = "https://opac.gdut.edu.cn/find/loanInfo/loanList";
 
+    /// <summary>图书馆借阅列表</summary>
+    public const string LibraryLoanHistory = "https://opac.gdut.edu.cn/find/loanInfo/loanHistoryList";
+
     /// <summary>图书馆每日推荐</summary>
     public const string LibraryDalyRecommend = "https://opac.gdut.edu.cn/find/subscribe/dailyRecommend?";
 
@@ -87,19 +96,21 @@ public static class GSConst
 
     #region 通知公文网
 
-    public const string NOTICE_BASE = "https://oas.gdut.edu.cn";
+    public const string NoticeBase = "https://oas.gdut.edu.cn";
 
-    public const string NOTICE_BEFORE_LOGIN = "https://oas.gdut.edu.cn/seeyon/main.do";
+    public const string NoticeBeforeLogin = "https://oas.gdut.edu.cn/seeyon/main.do";
 
     /// <summary>分类数据</summary>
-    public const string NOTICE_CATEGORIES = "https://oas.gdut.edu.cn/seeyon/ggIP.do?method=portalSeachIndex";
+    public const string NoticeCategories = "https://oas.gdut.edu.cn/seeyon/ggIP.do?method=portalSeachIndex";
 
     /// <summary>某分类下的通知数据</summary>
-    public const string NOTICE_CATEGORIES_GET = "https://oas.gdut.edu.cn/seeyon/ajax.do?method=ajaxAction&managerName=newsDataManager";
+    public const string NoticeGetCategories = "https://oas.gdut.edu.cn/seeyon/ajax.do?method=ajaxAction&managerName=newsDataManager";
 
     /// <summary>通知详情</summary>
     /// <remarks>在末尾补充通知的 id</remarks>
-    public const string NOTICE_DETAIL = "https://oas.gdut.edu.cn/seeyon/newsData.do?method=newsView&newsId=";
+    public const string NoticeDetail = "https://oas.gdut.edu.cn/seeyon/newsData.do?method=newsView&newsId=";
+
+    public const string NoticeQuery = "https://oas.gdut.edu.cn/seeyon/ajax.do?method=ajaxAction&managerName=ggManager";
 
     #endregion
 
@@ -115,6 +126,20 @@ public static class GSConst
     /// <summary>历史成绩</summary>
     /// <remarks>在末尾补上年份，如“2026”</remarks>
     public const string SportsTestScore = "http://tzcs.gdut.edu.cn/Src/PlatForm/Personal/PHTest_StudentScore_H.aspx?DataYear=";
+
+    #endregion
+
+    #region 融合门户
+
+    public const string EhallIndex = "https://ehall.gdut.edu.cn/index.html";
+
+    public const string EhallLogin = "https://ehall.gdut.edu.cn/login?portalService=https%3A%2F%2Fehall.gdut.edu.cn%2Findex.html%23%2F";
+
+    public const string EhallPageView = "https://ehall.gdut.edu.cn/getPageInfo";
+
+    /// <summary>获取数据</summary>
+    /// <remarks>将 {0} 替换为 cardWid </remarks>
+    public const string EhallGetData = "https://ehall.gdut.edu.cn/execCardMethod/{0}/CUS_CARD_MYDATA";
 
     #endregion
 
@@ -135,18 +160,6 @@ public static class GSConst
     public const string GRADUATE_KB = "https://yjsxt.gdut.edu.cn/gsapp/sys/wdkbapp/modules/xskcb/xspkjgcx.do?XNXQDM=20221&*order=<*order>";
     // 考试成绩
     public const string GRADUATE_EXAM = "https://yjsxt.gdut.edu.cn/gsapp/sys/wdcjapp/modules/wdcj/xscjcx.do";
-
-    // 从 ehall 获得用户个人信息，用来测试是否登录成功
-    public const string GRADUATE_USER_INFO = "https://ehall.gdut.edu.cn/gsapp/sys/wdkbapp/wdkcb/initXsxx.do?XH=";
-
-    // 登录 ehall 大厅 pre 登录
-    public const string EHALL_URL = "https://authserver.gdut.edu.cn/authserver/login?type=userNameLogin";
-
-    // ehall 的个人信息接口，用来获取正确的学号
-    public const string EHALL_USER_INFO = "https://authserver.gdut.edu.cn/personalInfo/common/getUserConf";
-
-    // 后续补充这里即可
-    public const string TEACHER_EHALL_LOGIN = "https://authserver.gdut.edu.cn/";
 
     // TODO： 图书馆图书检索
     public const string LIBRARY_SEARCH = "https://opac.gdut.edu.cn/find/unify/search";

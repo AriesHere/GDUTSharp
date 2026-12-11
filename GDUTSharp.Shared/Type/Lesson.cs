@@ -1,6 +1,8 @@
-﻿namespace GDUTSharp.Shared.Type;
+﻿using GDUTSharp.Shared.Attributes;
 
-[Attributes.OverrideToString]
+namespace GDUTSharp.Shared.Type;
+
+[OverrideToString]
 public partial class Lesson
 {
     /// <summary>课程名称</summary>
@@ -31,4 +33,10 @@ public partial class Lesson
     public string Profile { get; set; } = string.Empty;
 
     public Term Term { get; set; } = new();
+}
+
+public static class LessonHelper {
+    public static bool SessionsStartsWith(this Lesson lesson, int i) => lesson.Sessions.Count != 0 && lesson.Sessions[0] == i;
+
+    public static bool SessionsEndsWith(this Lesson lesson, int i) => lesson.Sessions.Count != 0 && lesson.Sessions[^1] == i;
 }

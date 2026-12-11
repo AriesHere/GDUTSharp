@@ -12,8 +12,10 @@ public enum LoginType
 /// <summary>支持统一认证中心认证的服务</summary>
 public enum AuthServices
 {
+    AuthServer,
     AcademicAffairs,
     Library,
+    Ehall,
 }
 
 /// <summary>从教学管理系统导出的课程数据文件类型</summary>
@@ -27,4 +29,13 @@ public enum LessonsFileType
     DOC,
     CSV,
     TEXT,
+}
+
+/// <summary>图书馆借阅查询类型</summary>
+/// <remarks>仅用于查询当前借阅和借阅历史</remarks>
+public enum LoanSearchType
+{
+    Title = 1,
+    Author = 2,
+    ISBN = 3,
 }

@@ -1,8 +1,10 @@
 ﻿using GDUTSharp.Shared.Type;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GDUTSharp;
 
-public static class Extensions
+public static partial class Extensions
 {
     // List<CourseScore>
     extension(List<CourseScore> scores)
@@ -11,12 +13,24 @@ public static class Extensions
         /// <remarks>
         /// 参照于 2021-10-28 发布的《广东工业大学全日制本科学生综合素质测评实施办法》设计
         /// </remarks>
-        public float GetGPA() => scores.Sum(x => x.Gp * x.Credit) / scores.Sum(x => x.Credit);
+        public float GetGPA() => scores.Sum(x =>
+        {
+            if (x.Gp < 0)
+            {
+                throw new InvalidOperationException($"检测出现异常数据：{x}");
+            }
+            return x.Gp * x.Credit;
+        }) / scores.Sum(x => x.Credit);
+
+        /// <summary>学业成绩平均分</summary>
+        public float GetAverageGrade() => GetAverageGrade(scores.GetGPA());
 
         /// <summary>学业成绩平均分</summary>
         /// <remarks>
         /// 参照于 2021-10-28 发布的《广东工业大学全日制本科学生综合素质测评实施办法》设计
         /// </remarks>
-        public float GetAverageGrade() => scores.GetGPA() * 10 + 50;
+        public static float GetAverageGrade(float gpa) => gpa * 10 + 50;
     }
+
+    public static partial IServiceCollection AddGDUTSharp(this IServiceCollection services, IConfiguration configuration);
 }

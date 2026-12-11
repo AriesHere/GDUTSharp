@@ -4,20 +4,21 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using GDUTSharp.Interfaces;
 using GDUTSharp.Shared;
+using GDUTSharp.Shared.Attributes;
 using GDUTSharp.Shared.Json;
 using GDUTSharp.Shared.Type;
 using Microsoft.Extensions.Logging;
 
 namespace GDUTSharp.Services;
 
-public class AuthService(ILogger<AuthService> logger, ICommonClient client, ISecurityService security) : IAuthService
+[RegisterToDI(nameof(IAuthService))]
+public class AuthService(ILogger<AuthService> logger, ICommonClient client) : IAuthService
 {
     protected readonly ILogger<AuthService> _logger = logger;
     protected readonly ICommonClient _client = client;
-    protected readonly ISecurityService _security = security;
     protected const int PrefixLength = 64;
     protected const int IvLength = 16;
-    /// <remarks>疑似只接受此字符集</remarks>
+    /// <remarks>疑似 iv 只接受此字符集</remarks>
     protected const string AesChars = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678";
 
     #region 加密
@@ -49,26 +50,91 @@ public class AuthService(ILogger<AuthService> logger, ICommonClient client, ISec
 
     #endregion
 
+    protected virtual string GenUrl(AuthServices service) => service switch
+    {
+        AuthServices.AcademicAffairs => GSConst.AuthServerAuth + GSConst.AcademicAffairsUnderLogin,
+        AuthServices.Library => GSConst.AuthServerAuth + GSConst.LibraryLogin,
+        AuthServices.Ehall => GSConst.AuthServerAuth + GSConst.EhallLogin,
+        AuthServices.AuthServer or _ => GSConst.AuthServerLogin,
+    };
+
+    protected async virtual Task<Dictionary<string, string>> ProcessLoginContent(HttpResponseMessage response, LoginInfo loginInfo, CancellationToken token = default)
+    {
+        var formData = new Dictionary<string, string>();
+        string html = await response.Content.ReadAsStringAsync(token);
+        response.Dispose();
+
+        var pwdEncryptSalt = html.Extract("id=\"pwdEncryptSalt\" value=\"", '"', out var cur);
+        var execution = html.Extract("name=\"execution\" value=\"", '"', out _, cur);
+        formData["username"] = loginInfo.UserName;
+        formData["password"] = 
+            CryptoHelper.AES_CBC_PKCS7_Encrypt(this.PrefixProcess(loginInfo.Password), pwdEncryptSalt.ToBytes(), GenIV()).ToBase64();
+        formData["captcha"] = "";
+        formData["rememberMe"] = loginInfo.RememberMe.ToString().ToLower();
+        formData["_eventId"] = "submit";
+        formData["cllt"] = "userNameLogin";
+        formData["dllt"] = "generalLogin";
+        formData["lt"] = "";
+        formData["execution"] = execution;
+        return formData;
+    }
+
+    public virtual async Task<bool> Login(CookieContainer cookies, LoginInfo loginInfo, CancellationToken token = default)
+    {
+        HttpRequestMessage? request = null;
+        try
+        {
+            request = new HttpRequestMessage(HttpMethod.Post, GSConst.AuthServerLogin);
+            HttpResponseMessage response = await _client.SendAsync(cookies, request, true, token);
+            request.Dispose();
+
+            using var reader = new StreamReader(response.Content.ReadAsStream(token));
+            reader.ReadLine();  // skip
+            if (reader.ReadLine()?.StartsWith("﻿﻿<!-- 移动端 -->") == true)   // 需要登录
+            {
+                Log.Login(_logger);
+                var formData = await ProcessLoginContent(response, loginInfo, token);
+                request = ICommonClient.CreateRequest(HttpMethod.Post, GSConst.AuthServerLogin, formData);
+                response = await _client.SendAsync(cookies, request, true, token);
+
+                using var reader1 = new StreamReader(response.Content.ReadAsStream(token));
+                reader1.ReadLine();  // skip
+                if (reader1.ReadLine()?.StartsWith("<!-- 移动端 -->") == true)
+                {
+                    Log.LoginFailed(_logger, null);
+                    return false;
+                }
+            }
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.TryFailed(_logger, "登录", e);
+            return false;
+        }
+        finally
+        {
+            request?.Dispose();
+        }
+    }
+
     public virtual async Task<HttpResponseMessage?> LoginAndAuth(
         CookieContainer cookies,
-        AuthServices? service = null,
-        LoginInfo ? loginInfo = null,
+        AuthServices service = AuthServices.AuthServer,
+        LoginInfo? loginInfo = null,
         CancellationToken token = default)
     {
         HttpRequestMessage? request = null;
         try
         {
-            var url = service switch
-            {
-                AuthServices.AcademicAffairs => GSConst.AuthServerAuth + GSConst.AcademicAffairsUnderLogin,
-                AuthServices.Library => GSConst.AuthServerAuth + GSConst.LibraryLogin,
-                _ => GSConst.AuthServerLogin,
-            };
+            var url = this.GenUrl(service);
             request = new HttpRequestMessage(HttpMethod.Post, url);
-            HttpResponseMessage response = await _client.SendAsync(cookies, request, token);
+            HttpResponseMessage response = await _client.SendAsync(cookies, request, true, token);
             request.Dispose();
 
-            if (response.StatusCode == HttpStatusCode.OK)   // 需要登录
+            using var reader = new StreamReader(response.Content.ReadAsStream(token));
+            reader.ReadLine();  // skip
+            if (reader.ReadLine()?.StartsWith("﻿﻿<!-- 移动端 -->") == true)   // 需要登录
             {
                 if (loginInfo is null)
                 {
@@ -78,30 +144,9 @@ public class AuthService(ILogger<AuthService> logger, ICommonClient client, ISec
                 else
                 {
                     Log.LoginAndAuth(_logger);
-                    var formData = new Dictionary<string, string>();
-                    string html = await response.Content.ReadAsStringAsync(token);
-                    response.Dispose();
-
-                    // 这里采用了相当激进的优化，如果校方改东西了，可能会出错。如果不希望这样，
-                    // 请使用 GDUTSharp.Extra.SteadyAuthService 中的 LoginAndAuth 方法
-                    var pwdEncryptSalt = html.Extract("id=\"pwdEncryptSalt\" value=\"", '"', out var cur);
-                    var execution = html.Extract("name=\"execution\" value=\"", '"', out _, cur);
-                    formData["username"] = loginInfo.UserName;
-                    formData["password"] = Convert.ToBase64String(
-                        _security.Encrypt(this.PrefixProcess(loginInfo.Password), pwdEncryptSalt.ToBytes(), GenIV()));
-                    formData["captcha"] = "";
-                    formData["_eventId"] = "submit";
-                    formData["cllt"] = "userNameLogin";
-                    formData["dllt"] = "generalLogin";
-                    formData["lt"] = "";
-                    formData["execution"] = execution;
-
-                    request = ICommonClient.CreateRequest(
-                        HttpMethod.Post,
-                        GSConst.AuthServerAuth + GSConst.AcademicAffairsUnderLogin,
-                        formData,
-                        GSConst.AcademicAffairsUnderLogin);
-                    response = await _client.SendAsync(cookies, request, token);
+                    var formData = await ProcessLoginContent(response, loginInfo, token);
+                    request = ICommonClient.CreateRequest(HttpMethod.Post, url, formData);
+                    response = await _client.SendAsync(cookies, request, true, token);
                 }
             }
             else Log.Login(_logger);
@@ -124,7 +169,7 @@ public class AuthService(ILogger<AuthService> logger, ICommonClient client, ISec
         try
         {
             using HttpRequestMessage request = new(HttpMethod.Get, GSConst.AuthServerLogout);
-            using HttpResponseMessage response = await _client.SendAsync(cookies, request, token);
+            using HttpResponseMessage response = await _client.SendAsync(cookies, request, false, token);
             var r = await response.Content.ReadAsStringAsync(token);
             return r.Contains("注销成功");
         }
@@ -140,7 +185,7 @@ public class AuthService(ILogger<AuthService> logger, ICommonClient client, ISec
         try
         {
             using HttpRequestMessage request = new(HttpMethod.Get, GSConst.AuthServerCheckCaptcha + username);
-            using HttpResponseMessage response = await _client.SendAsync(cookies, request, token);
+            using HttpResponseMessage response = await _client.SendAsync(cookies, request, false, token);
             var r = await response.Content.ReadAsStringAsync(token);
             return r.Contains("true");
         }
@@ -156,7 +201,7 @@ public class AuthService(ILogger<AuthService> logger, ICommonClient client, ISec
         try
         {
             using HttpRequestMessage request = new(HttpMethod.Get, GSConst.AuthServerGetCaptcha);
-            using HttpResponseMessage response = await _client.SendAsync(cookies, request, token);
+            using HttpResponseMessage response = await _client.SendAsync(cookies, request, false, token);
             return await response.Content.ReadFromJsonAsync(AppJsonContext.Context.AuthServerCaptcha, token);
         }
         catch (Exception e)
@@ -175,10 +220,10 @@ public class AuthService(ILogger<AuthService> logger, ICommonClient client, ISec
         try
         {
             string json = JsonSerializer.Serialize(payload, AppJsonContext.Context.SliderPayloadDto);
-            string sign = Convert.ToBase64String(_security.Encrypt(this.PrefixProcess(json), safeSecure, RandomNumberGenerator.GetBytes(16)));
+            string sign = CryptoHelper.AES_CBC_PKCS7_Encrypt(this.PrefixProcess(json), safeSecure, GenIV()).ToBase64();
             var content = new Dictionary<string, string> { {"sign", sign} };
             using var request = ICommonClient.CreateRequest(HttpMethod.Post, GSConst.AuthServerVerifyCaptcha, content);
-            using var response = await _client.SendAsync(cookies, request, token);
+            using var response = await _client.SendAsync(cookies, request, false, token);
             var r = await response.Content.ReadAsStringAsync(token);
             return r.Contains("success");
         }

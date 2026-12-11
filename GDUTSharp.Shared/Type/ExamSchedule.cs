@@ -1,6 +1,8 @@
-﻿namespace GDUTSharp.Shared.Type;
+﻿using GDUTSharp.Shared.Attributes;
 
-[Attributes.OverrideToString]
+namespace GDUTSharp.Shared.Type;
+
+[OverrideToString]
 public partial class ExamSchedule
 {
     /// <summary>监考老师</summary>
@@ -36,9 +38,17 @@ public partial class ExamSchedule
     public string ExamPaperNumber { get; set; } = string.Empty;
 
     /// <summary>考试形式</summary>
-    /// <remarks> TODO: 我只见过闭卷考试，这个值是 0，开卷不清楚 </remarks>
-    public string Format { get; set; } = string.Empty;
+    public ExamFormat Format { get; set; }
 
     /// <summary>考场</summary>
     public string Location { get; set; } = string.Empty;
+}
+
+public enum ExamFormat
+{
+    /// <summary>闭卷考试</summary>
+    ClosedBook = 0,
+
+    /// <summary>开卷考试</summary>
+    OpenBook = 1,
 }

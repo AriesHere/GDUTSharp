@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json.Serialization.Metadata;
 using GDUTSharp.Interfaces;
 using GDUTSharp.Shared;
+using GDUTSharp.Shared.Attributes;
 using GDUTSharp.Shared.Json;
 using GDUTSharp.Shared.Type;
 using GDUTSharp.Shared.Type.DTO;
@@ -25,18 +26,17 @@ public class AcademicAffairsServiceOptions
 /// <summary>
 /// 教学服务系统
 /// </summary>
+[RegisterToDI(nameof(IAcademicAffairsService))]
 public class AcademicAffairsService(
     IOptions<AcademicAffairsServiceOptions> options,
     ILogger<AcademicAffairsService> logger,
     ICommonClient client,
-    IAuthService authService,
-    ISecurityService security)
+    IAuthService authService)
     : IAcademicAffairsService
 {
     protected readonly ILogger<AcademicAffairsService> _logger = logger;
     protected readonly ICommonClient _client = client;
     protected readonly IAuthService _authService = authService;
-    protected readonly ISecurityService _security = security;
     protected readonly int _maxPage = options.Value.MaxPage;
     protected readonly int _itemPerRequest = options.Value.ItemPerRequest;
     protected const int IvLength = 16;
@@ -55,7 +55,7 @@ public class AcademicAffairsService(
         {
             requestContent["page"] = $"{i}";
             using var request = ICommonClient.CreateRequest(HttpMethod.Post, url, requestContent, url);
-            using HttpResponseMessage response = await _client.SendAsync(cookies, request, token);
+            using HttpResponseMessage response = await _client.SendAsync(cookies, request, false, token);
             var temp = await response.Content.ReadFromJsonAsync(jsonTypeInfo, token);
             var tempResult = temp?.Convert();
             if (r is null)
@@ -74,12 +74,12 @@ public class AcademicAffairsService(
         return r;
     }
 
-    public virtual async Task<byte[]?> GetCaptcha(CookieContainer cookies, CancellationToken token = default)
+    public virtual async Task<byte[]?> GetCaptcha(CancellationToken token = default)
     {
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.AcademicAffairsUnderCaptcha + DateTimeOffset.Now.ToUnixTimeMilliseconds());
-            using var response = await _client.SendAsync(cookies, request, token);
+            using var response = await _client.SendAsync(null, request, false, token);
             return await response.Content.ReadAsByteArrayAsync(token);
         }
         catch (Exception e)
@@ -115,7 +115,7 @@ public class AcademicAffairsService(
                 case LoginType.Self:
                     {
                         request = new(HttpMethod.Get, GSConst.AuthServerAuth + GSConst.AcademicAffairsUnderLogin);
-                        response = await _client.SendAsync(cookies, request, token);
+                        response = await _client.SendAsync(cookies, request, false, token);
                         request.Dispose();
                         if (response.StatusCode == HttpStatusCode.OK)   // 需要登录
                         {
@@ -130,21 +130,17 @@ public class AcademicAffairsService(
                                 Log.CaptchaFailed(_logger, null);
                                 return false;
                             }
-                            StringBuilder sb = new();
-                            sb.Append(loginInfo.Captcha)
-                              .Append(loginInfo.Captcha)
-                              .Append(loginInfo.Captcha)
-                              .Append(loginInfo.Captcha);
+                            var plaintext = loginInfo.Captcha.Repeat(4).ToBytes();
                             var content = new Dictionary<string, string>
                             {
                                 { "account", loginInfo.UserName },
                                 { "pwd", Convert.ToHexString(
-                                    _security.Encrypt(loginInfo.Password.ToBytes(), sb.ToString().ToBytes(), RandomNumberGenerator.GetBytes(IvLength))) },
+                                    CryptoHelper.AES_CBC_PKCS7_Encrypt(loginInfo.Password.ToBytes(), plaintext, RandomNumberGenerator.GetBytes(IvLength))) },
                                 { "verifycode", loginInfo.Captcha },
                             };
                             request = ICommonClient.CreateRequest(
                                 HttpMethod.Post, GSConst.AcademicAffairsUnderSelfLogin, content, GSConst.AcademicAffairsUnderSelfLogin);
-                            response = await _client.SendAsync(cookies, request, token);
+                            response = await _client.SendAsync(cookies, request, false, token);
                             request.Dispose();
                             return !(await response.Content.ReadAsStringAsync(token)).StartsWith("{\"code\":-");
                         }
@@ -166,13 +162,71 @@ public class AcademicAffairsService(
         }
     }
 
+    public virtual async Task<GetResetPWVertificationCodeResult> GetResetPWVertificationCode(string studentId, string phoneNumber, CancellationToken token = default)
+    {
+        try
+        {
+            var content = new Dictionary<string, string>
+            {
+                { "account", studentId },
+                { "phoneNumber", phoneNumber },
+            };
+            using var request = ICommonClient.CreateRequest(HttpMethod.Post, GSConst.AcademicAffairsUnderResetPWVertificationCode, content);
+            using var response = await _client.SendAsync(null, request, false, token);
+            string responseContent = await response.Content.ReadAsStringAsync(token);
+            // 内容：
+            // {"code":0,"data":null,"message":"短信验证码发送成功，请注意查收！5分钟内有效！"}
+            // {"code":-1,"data":null,"message":"账号(身份证号)或手机号码输入有误，请检查后重新输入！"}
+            // {"code":-1,"data":null,"message":"短信验证码已发送，如未收到，请5分钟后重试！"}
+            bool isSuccess = responseContent.Contains("\"code\":0");
+            if (isSuccess)
+                return GetResetPWVertificationCodeResult.Success;
+            else if (responseContent.Contains("短信验证码已发送"))
+                return GetResetPWVertificationCodeResult.AlreadySent;
+            else if (responseContent.Contains("输入有误")) 
+                return GetResetPWVertificationCodeResult.AccountOrPhoneNumberError;
+            else return GetResetPWVertificationCodeResult.UnknownError;
+        }
+        catch (Exception e)
+        {
+            Log.GetVertificationCodeFailed(_logger, e);
+            return GetResetPWVertificationCodeResult.UnknownError;
+        }
+    }
+
+    public virtual async Task<string?> ResetPassword(string studentId, string phoneNumber, string verificationCode, string captcha, CancellationToken token = default)
+    {
+        try
+        {
+            var content = new Dictionary<string, string>
+            {
+                { "account", studentId },
+                { "verifycode", captcha },
+                { "phoneNumber", phoneNumber },
+                { "messageVerifycode", verificationCode }
+            };
+            using var request = ICommonClient.CreateRequest(HttpMethod.Post, GSConst.AcademicAffairsUnderResetPassword, content);
+            using var response = await _client.SendAsync(null, request, false, token);
+            string responseContent = await response.Content.ReadAsStringAsync(token);
+            // 内容：
+            // {"code":0,"data":null,"message":"密码重置成功：XXXXXX"}
+            // {"code":-1,"data":null,"message":"验证码不正确"}
+            return responseContent.Extract("重置成功：", "\"", out _);
+        }
+        catch (Exception e)
+        {
+            Log.ResetPasswordFailed(_logger, e);
+            return null;
+        }
+    }
+
     public virtual async Task<Term?> GetTerm(CookieContainer cookies, CancellationToken token = default)
     {
         try
         {
             using var request = ICommonClient.CreateRequest(
                 HttpMethod.Post, GSConst.AcademicAffairsUnderTerm, referer: GSConst.AcademicAffairsUnderTerm);
-            using var response = await _client.SendAsync(cookies, request, token);
+            using var response = await _client.SendAsync(cookies, request, false, token);
             string responseContent = await response.Content.ReadAsStringAsync(token);
             int index = responseContent.IndexOf("selected");
             return new(responseContent[(index - 2 - "202502".Length)..(index - 2)]);
@@ -339,7 +393,7 @@ public class AcademicAffairsService(
                 content["page"] = $"{i}";
                 using var request = ICommonClient.CreateRequest(
                     HttpMethod.Post, GSConst.AcademicAffairsUnderCourseTask, content, GSConst.AcademicAffairsUnderCourseTask);
-                using HttpResponseMessage response = await _client.SendAsync(cookies, request, token);
+                using HttpResponseMessage response = await _client.SendAsync(cookies, request, false, token);
                 var temp = await response.Content.ReadFromJsonAsync(AppJsonContext.Context.ListLessonDto, token);
                 List<Lesson>? tempResult = temp is null ? null : [..temp];
                 if (r is null)

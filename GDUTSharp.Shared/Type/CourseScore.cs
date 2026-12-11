@@ -1,6 +1,8 @@
-﻿namespace GDUTSharp.Shared.Type;
+﻿using GDUTSharp.Shared.Attributes;
 
-[Attributes.OverrideToString]
+namespace GDUTSharp.Shared.Type;
+
+[OverrideToString]
 public partial class CourseScore
 {
     /// <summary>课程分类</summary>
@@ -14,13 +16,20 @@ public partial class CourseScore
     /// <remarks>即"专业基础课"等</remarks>
     public string Type { get; set; } = string.Empty;
 
+    /// <summary>成绩代码</summary>
+    /// <remarks>推测是成绩的唯一标识，若为空，可能在教学服务系统中尚未显示具体成绩，此时 <see cref="Score"/> 和 <see cref="Gp"/> 为 -1</remarks>
+    public string ScoreCode { get; set; } = string.Empty;
+
     /// <summary>绩点</summary>
-    public float Gp { get; set; }
+    /// <remarks>若为 -1，表示系统中尚未显示具体成绩</remarks>
+    public float Gp { get; set; } = -1;
 
     /// <summary>课程名称</summary>
     public string Name { get; set; } = string.Empty;
 
-    public int Score {  get; set; }
+    /// <summary>分数</summary>
+    /// <remarks>若为 -1，表示系统中尚未显示具体成绩</remarks>
+    public int Score { get; set; } = -1;
 
     /// <summary>考试性质</summary>
     public string ExamType { get; set; } = string.Empty;

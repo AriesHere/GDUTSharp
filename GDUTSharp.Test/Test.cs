@@ -1,8 +1,7 @@
-﻿using System.Security.Cryptography;
-using GDUTSharp.Services;
+﻿using GDUTSharp.Http;
 using GDUTSharp.Shared;
 using GDUTSharp.Shared.Type;
-using GDUTSharp.Test.TestServers;
+using System.Security.Cryptography;
 
 namespace GDUTSharp.Test
 {
@@ -28,13 +27,34 @@ namespace GDUTSharp.Test
         [TestMethod]
         public void TestEncrypt()
         {
-            AesCbcService s = new(new TestLogger<AesCbcService>());
             byte[] raw = "System.Security.Cryptography.CryptographicAException: Specified key is not a valid size for this algorithm.".ToBytes();
             var key = RandomNumberGenerator.GetBytes(32);
             var iv = RandomNumberGenerator.GetBytes(16);
-            var cipherText = s.Encrypt(raw, key, iv);
-            var result = s.Decrypt(cipherText, key, iv);
+            var cipherText = CryptoHelper.AES_CBC_PKCS7_Encrypt(raw, key, iv);
+            var result = CryptoHelper.AES_CBC_PKCS7_Decrypt(cipherText, key, iv);
             CollectionAssert.AreEqual(raw, result);
+            cipherText = CryptoHelper.AES_ECB_PKCS7_Encrypt(raw, key);
+            result = CryptoHelper.AES_ECB_PKCS7_Decrypt(cipherText, key);
+            CollectionAssert.AreEqual(raw, result);
+        }
+
+        [TestMethod]
+        [DataRow(false, "https://example.com", "https://example.com")]
+        [DataRow(false, "example.com/index", "https://example.com/index")]
+        [DataRow(false, "/path", "https://example.com/index")]
+        [DataRow(false, "/path", "/index")]
+        [DataRow(false, "https://www.example.com/index", "https://example.com/index")]
+        [DataRow(false, "https://example.com/index", "https://example.com/path")]
+        [DataRow(true, "https://example.com", "https://another.com/index")]
+        [DataRow(true, "http://example.com/index", "https://another.com/")]
+        [DataRow(true, "https://example.com.cn/", "https://example.com/")]
+        [DataRow(true, "https://example.com/index", "https://another.com/path")]
+        public void TestCrossSite(bool isCrossSite, string from, string to)
+        {
+            var fromUri = new Uri(from, UriKind.RelativeOrAbsolute);
+            var toUri = new Uri(to, UriKind.RelativeOrAbsolute);
+            var result = HttpHelper.IsCrossSite(fromUri, toUri);
+            Assert.AreEqual(isCrossSite, result);
         }
     }
 }

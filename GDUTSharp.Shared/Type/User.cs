@@ -1,4 +1,5 @@
-﻿using GDUTSharp.Shared.Attributes;
+﻿using System.Text.Json.Serialization;
+using GDUTSharp.Shared.Attributes;
 
 namespace GDUTSharp.Shared.Type
 {
@@ -8,15 +9,20 @@ namespace GDUTSharp.Shared.Type
 
         public required string Password { get; set; }
 
+        public bool RememberMe { get; set; } = false;
+
         public string Captcha { get; set; } = string.Empty;
     }
 
-    /// <summary>统一认证中心验证码（滑块验证码）</summary>
+    /// <summary>统一认证中心人机验证（滑块验证）</summary>
     /// <remarks><see cref="SmallImage"/> 和 <see cref="BigImage"/> 都是 png 文件</remarks>
     [OverrideToString]
     public partial class AuthServerCaptcha
     {
+        [JsonPropertyName("smallImage")]
         public byte[] SmallImage { get; set; } = [];
+
+        [JsonPropertyName("bigImage")]
         public byte[] BigImage { get; set; } = [];
         public byte[] SafeSecure => SmallImage[^16..];
     }

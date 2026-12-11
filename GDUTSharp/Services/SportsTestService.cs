@@ -2,16 +2,17 @@
 using System.Security.Cryptography;
 using GDUTSharp.Interfaces;
 using GDUTSharp.Shared;
+using GDUTSharp.Shared.Attributes;
 using GDUTSharp.Shared.Type;
 using Microsoft.Extensions.Logging;
 
 namespace GDUTSharp.Services;
 
-public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient client, ISecurityService security) : ISportsTestService
+[RegisterToDI(nameof(ISportsTestService))]
+public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient client) : ISportsTestService
 {
     protected ILogger<SportsTestService> _logger = logger;
     protected ICommonClient _client = client;
-    protected ISecurityService _security = security;
     protected const int IvLength = 16;
 
     public virtual async Task<byte[]?> GetCaptcha(CookieContainer cookies, CancellationToken token = default)
@@ -19,7 +20,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.SportsTestGetCaptcha);
-            using var response = await _client.SendAsync(cookies, request, token);
+            using var response = await _client.SendAsync(cookies, request, false, token);
             return await response.Content.ReadAsByteArrayAsync(token);
         }
         catch (Exception e)
@@ -34,7 +35,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.SportsTestPersonal);
-            using var response = await _client.SendAsync(cookies, request, token);
+            using var response = await _client.SendAsync(cookies, request, false, token);
             if (response.StatusCode is HttpStatusCode.Found)
             {
                 Log.LoginStatusInvalid(_logger);
@@ -68,7 +69,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
         try
         {
             request = new(HttpMethod.Get, GSConst.SportsTestPersonal);
-            response = await _client.SendAsync(cookies, request, token);
+            response = await _client.SendAsync(cookies, request, false, token);
             request.Dispose();
             var rq = response.RequestMessage;
             if (rq!.RequestUri!.AbsoluteUri is GSConst.SportsTestPersonal)
@@ -103,7 +104,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
                 { "__VIEWSTATE", viewState },
                 { "__VIEWSTATEGENERATOR", viewStateGenerator },
                 { "username", loginInfo.UserName },
-                { "password", Convert.ToBase64String(_security.Encrypt(loginInfo.Password.ToBytes(), key, iv)) },
+                { "password", CryptoHelper.AES_CBC_PKCS7_Encrypt(loginInfo.Password.ToBytes(), key, iv).ToBase64() },
                 { "vercode", loginInfo.Captcha },
                 { "drpRole", "2" },
                 { "BtnSubmit", btnSubmit },
@@ -123,7 +124,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
                 { "hidReferUrl", hidReferUrl },
             };
             request = ICommonClient.CreateRequest(HttpMethod.Post, GSConst.SportsTestLogin, requestContent);
-            response = await _client.SendAsync(cookies, request, token);
+            response = await _client.SendAsync(cookies, request, false, token);
             request.Dispose();
             var r = await response.Content.ReadAsStringAsync(token);
             return r.StartsWith("<script language='javascript'>");
@@ -145,7 +146,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.SportsTestScore + year);
-            using var response = await _client.SendAsync(cookies, request, token);
+            using var response = await _client.SendAsync(cookies, request, false, token);
             var html = await response.Content.ReadAsStringAsync(token);
             var cur = html.IndexOf("未查询到该学生ID");
             if (cur != -1) return null;   // 检查是否有成绩

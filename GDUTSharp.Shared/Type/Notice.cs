@@ -1,6 +1,9 @@
-﻿namespace GDUTSharp.Shared.Type;
+﻿using GDUTSharp.Shared.Attributes;
+using System.Collections;
 
-public class NoticeCollection
+namespace GDUTSharp.Shared.Type;
+
+public class NoticeCollection : IEnumerable<Notice>
 {
     public int PageCount { get; set; }
 
@@ -9,12 +12,20 @@ public class NoticeCollection
     public int CurrentPage { get; set; }
 
     public List<Notice> Notices { get; set; } = [];
+
+    public Notice this[int index] => this.Notices[index];
+
+    public int Count => this.Notices.Count;
+
+    public IEnumerator<Notice> GetEnumerator() => this.Notices.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
 }
 
 /// <remarks>
 /// 推荐使用 <see cref="NoticeCollection"/> 而不是 <see cref="List{T}"/>，因为前者能提供页信息
 /// </remarks>
-[Attributes.OverrideToString]
+[OverrideToString]
 public partial class Notice
 {
     public string Id { get; set; } = string.Empty;
@@ -30,15 +41,17 @@ public partial class Notice
 
     public string PublishDepart { get; set; } = string.Empty;
 
-    public DateTime CreateDate { get; set; }
+    public DateTime? CreateDate { get; set; }
 
-    public DateTime PublishDate { get; set; }
+    public DateTime? PublishDate { get; set; }
 
     public string TypeName { get; set; } = string.Empty;
 
     public int ReadCount { get; set; }
 
-    public string GetNoticeUrl() => GSConst.NOTICE_DETAIL + this.Id;
+    /// <returns>GET 访问后会得到一个复杂的 html 页面，其实际内容嵌在 html 中。推荐的使用方式是转到浏览器访问</returns>
+    public string GetNoticeUrl() => GSConst.NoticeDetail + this.Id;
 
-    public string GetImageUrl() => GSConst.NOTICE_BASE + this.ImageUrl;
+    /// <returns>GET 访问后会得到 JFIF 格式的文件</returns>
+    public string GetImageUrl() => GSConst.NoticeBase + this.ImageUrl;
 }

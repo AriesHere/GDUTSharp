@@ -25,6 +25,8 @@ public class CourseScoreDto
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
     public float cjjd { get; set; }
 
+    public string cjdm { get; set; } = string.Empty;
+
     /// <summary>课程名称</summary>
     public string kcmc { get; set; } = string.Empty;
 
@@ -55,15 +57,22 @@ public class CourseScoreDto
         {
             Category = dto.kcflmc,
             Type = dto.kcdlmc,
-            Gp = dto.cjjd,
             Name = dto.kcmc,
-            Score = dto.zcj,
             ExamType = dto.ksxzmc,
             Credit = dto.xf,
             ClassHour = dto.zxs,
             StudyMode = dto.xdfsmc,
             GradeScale = dto.cjfsmc,
         };
+        if (string.IsNullOrWhiteSpace(dto.cjdm))
+        {
+            r.Gp = r.Score = -1;
+        }
+        else
+        {
+            r.Gp = dto.cjjd;
+            r.Score = dto.zcj;
+        }
         if (Term.TryParse(dto.xnxqmc, out var term))
         {
             r.Term = term;

@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Attributes\OverrideToStringAttriubte.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Attributes\RegisterToDIAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)GSConst.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Helper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Json\AppJsonContext.cs" />
@@ -20,7 +21,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)Log.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Type\BookInfo.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Type\CourseSel.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Type\DTO\AuthServerCaptchaDto.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Type\DTO\BookInfoDto.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Type\DTO\CourseScoreDto.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Type\DTO\CourseSelDto.cs" />
