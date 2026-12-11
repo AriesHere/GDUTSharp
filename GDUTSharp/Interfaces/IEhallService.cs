@@ -27,8 +27,10 @@ public interface IEhallService
     public Task<(string CampusCardWid, string CampusNetwork)?> GetWid(CookieContainer cookies, string cardWid, CancellationToken token = default);
 
     /// <summary>获取校园卡余额和卡号</summary>
+    [Obsolete("尚不可用", error: true)]
     public Task<(decimal Balance, string CardId)?> GetCampusCardInfo(CookieContainer cookies, string cardWid, string wid, CancellationToken token = default);
 
     /// <summary>获取校园网余额和剩余月数</summary>
+    [Obsolete("尚不可用", error: true)]
     public Task<(decimal Balance, int RemainingMonths)?> GetCampusNetworkInfo(CookieContainer cookies, string cardWid, string wid, CancellationToken token = default);
 }
