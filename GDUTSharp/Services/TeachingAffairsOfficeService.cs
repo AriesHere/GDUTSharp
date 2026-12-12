@@ -62,47 +62,42 @@ public class TeachingAffairsOfficeService(
                         //return reader.ReadLine()?.StartsWith("<!-- 移动端 -->") == false;
                     }
                 case LoginType.Self:
+                    try
                     {
                         request = new(HttpMethod.Get, GSConst.TeachingAffairOfficeWelcome);
                         response = await _client.SendAsync(cookies, request, false, token);
-                        request.Dispose();
-                        using var stream = response.Content.ReadAsStream(token);
-                        using var reader = new StreamReader(stream);
-                        if (reader.ReadLine()?.StartsWith("<!DOCTYPE html>") == true)   // 需要登录
+                    }
+                    catch (CrossSiteException)   // 需要登录（这里应该是跳转到了微信认证，但我们不走这条路）
+                    {
+                        response?.Dispose();
+                        if (loginInfo is null)
                         {
-                            response.Dispose();
-                            if (loginInfo is null)
-                            {
-                                Log.LoginFailed(_logger, null);
-                                return false;
-                            }
-                            if (loginInfo.Captcha.Length != 4)
-                            {
-                                Log.CaptchaFailed(_logger, null);
-                                return false;
-                            }
-                            var plaintext = loginInfo.Captcha.Repeat(4).ToBytes();
-                            var content = new Dictionary<string, string>
-                            {
-                                { "account", loginInfo.UserName },
-                                { "password", Convert.ToHexString(CryptoHelper.AES_ECB_PKCS7_Encrypt(loginInfo.Password.ToBytes(), plaintext)) },
-                                { "vcode", loginInfo.Captcha },
-                            };
-                            try
-                            {
-                                request = ICommonClient.CreateRequest(
-                                    HttpMethod.Post, GSConst.TeachingAffairOfficeSelfLogin, content, GSConst.TeachingAffairOfficeSelfLogin);
-                                response = await _client.SendAsync(cookies, request, false, token);
-                                request.Dispose();
-                            }
-                            catch (CrossSiteException)
-                            {
-                                return true;
-                            }
+                            Log.LoginFailed(_logger, null);
                             return false;
                         }
-                        else return true;
+                        if (loginInfo.Captcha.Length != 4)
+                        {
+                            Log.CaptchaFailed(_logger, null);
+                            return false;
+                        }
+                        var plaintext = loginInfo.Captcha.Repeat(4).ToBytes();
+                        var content = new Dictionary<string, string>
+                        {
+                            { "account", loginInfo.UserName },
+                            { "password", Convert.ToHexString(CryptoHelper.AES_ECB_PKCS7_Encrypt(loginInfo.Password.ToBytes(), plaintext)) },
+                            { "vcode", loginInfo.Captcha },
+                        };
+                        request = ICommonClient.CreateRequest(
+                            HttpMethod.Post, GSConst.TeachingAffairOfficeSelfLogin, content, GSConst.TeachingAffairOfficeSelfLogin);
+                        response = await _client.SendAsync(cookies, request, false, token);
+                        return !(await response.Content.ReadAsStringAsync(token)).StartsWith("{\"code\":-");
                     }
+                    finally
+                    {
+                        request?.Dispose();
+                        response?.Dispose();
+                    }
+                    return true;
                 default:
                     throw new InvalidDataException();
             }
