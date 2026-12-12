@@ -2,6 +2,7 @@
 using GDUTSharp.Http;
 using GDUTSharp.Interfaces;
 using GDUTSharp.Shared;
+using GDUTSharp.Shared.Exceptions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -24,7 +25,7 @@ public class CommonClient(
     public virtual async Task<HttpResponseMessage> SendAsync(
         CookieContainer? cookies,
         HttpRequestMessage request,
-        bool allowCrossDomainRedirect = true,
+        bool allowCrossSiteRedirect = true,
         CancellationToken token = default)
     {
         await _concurrencyLimiter.WaitAsync(token);
@@ -55,11 +56,11 @@ public class CommonClient(
                 var newUri = response.Headers.Location.IsAbsoluteUri? response.Headers.Location : new Uri(oldUri, response.Headers.Location);
                 if (HttpHelper.IsCrossSite(oldUri, newUri))
                 {
-                    if (allowCrossDomainRedirect) Log.CrossDomainRedirect(_logger, oldUri.AbsoluteUri, newUri.AbsoluteUri, null);
+                    if (allowCrossSiteRedirect) Log.CrossSiteRedirect(_logger, oldUri.AbsoluteUri, newUri.AbsoluteUri, null);
                     else
                     {
                         response.Dispose();
-                        throw new InvalidOperationException($"检测到跨域重定向 {oldUri.AbsoluteUri} -> {newUri.AbsoluteUri}");
+                        throw new CrossSiteException(oldUri, newUri);
                     }
                 }
                 else Log.Redirect(_logger, oldUri.AbsolutePath, newUri.AbsolutePath);

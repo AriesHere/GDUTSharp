@@ -41,7 +41,7 @@ public static partial class Log
     public static partial void IgnoreInvalidSetCookie(ILogger logger, string? cookie, Exception? ex);
 
     [LoggerMessage(LogLevel.Warning, "检测到跨域重定向 {source} -> {target}")]
-    public static partial void CrossDomainRedirect(ILogger logger, string? source, string? target, Exception? ex);
+    public static partial void CrossSiteRedirect(ILogger logger, string? source, string? target, Exception? ex);
 
     /// <summary>正在登录并认证</summary>
     [LoggerMessage(LogLevel.Information, "正在登录并认证")]

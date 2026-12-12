@@ -148,6 +148,9 @@ public static class GSConst
 
     #region 教务处
 
+    /// <remarks>用于检查登录状态</remarks>
+    public const string TeachingAffairOfficeWelcome = "https://jwcwx.gdut.edu.cn/student";
+
     /// <summary>教务处统一认证中心登录</summary>
     public const string TeachingAffairOfficeLogin = "https://jwcwx.gdut.edu.cn/login/cas";
 
