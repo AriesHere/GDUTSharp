@@ -143,6 +143,34 @@ public static class GSConst
 
     #endregion
 
+    #region 教务处
+
+    /// <summary>教务处统一认证中心登录</summary>
+    public const string TeachingAffairOfficeLogin = "https://jwcwx.gdut.edu.cn/login/cas";
+
+    /// <summary>教务处自有登录（使用与教学服务中心一致的账号密码）</summary>
+    public const string TeachingAffairOfficeSelfLogin = "https://jwcwx.gdut.edu.cn/login/login";
+
+    /// <remarks>在末尾补充 Unix 毫秒时间戳</remarks>
+    public const string TeachingAffairOfficeGetCaptcha = "https://jwcwx.gdut.edu.cn/captcha?";
+
+    /// <summary>教务处获取建筑信息（用于空教室查询）</summary>
+    public const string TeachingAffairOfficeGetBuildings = "https://jwcwx.gdut.edu.cn/free-class-room/buildingData";
+
+    /// <summary>教务处获取教室信息（用于空教室查询）</summary>
+    /// <remarks>在末尾补充通过 <see cref="TeachingAffairOfficeGetBuildings"/> 获取的建筑代码</remarks>
+    public const string TeachingAffairOfficeGetAllClassrooms = "https://jwcwx.gdut.edu.cn/free-class-room/classroom/";
+
+    /// <summary>教务处获取某建筑当天教室占用信息（用于空教室查询）</summary>
+    /// <remarks>在末尾补充通过 <see cref="TeachingAffairOfficeGetBuildings"/> 获取的建筑代码</remarks>
+    public const string TeachingAffairOfficeGetTodayOccupiedClassrooms = "https://jwcwx.gdut.edu.cn/free-class-room/classroomUsedData?jzwdm=";
+
+    /// <summary>教务处获取某建筑指定日期的教室占用信息（用于空教室查询）</summary>
+    /// <remarks>将 {0} 替换为通过 <see cref="TeachingAffairOfficeGetBuildings"/> 获取的建筑代码，{1} 替换为日期（格式：yyyy-MM-dd）</remarks>
+    public const string TeachingAffairOfficeGetOccupiedClassrooms = "https://jwcwx.gdut.edu.cn/free-class-room/classroomUsedData?jzwdm={0}&rq={1}";
+
+    #endregion
+
     // =============== 以下均暂时未使用 ===============
 
     // 研究生登录链接
