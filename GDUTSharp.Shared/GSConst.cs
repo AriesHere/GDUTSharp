@@ -25,6 +25,9 @@ public static class GSConst
 
     #region 教学服务系统（本科生）
 
+    /// <remarks>用于检查登录状态</remarks>
+    public const string AcademicAffairsWelcome = "https://jxfw.gdut.edu.cn/login!welcome.action";
+
     /// <summary>本科生教务系统自有登录</summary>
     public const string AcademicAffairsUnderSelfLogin = "https://jxfw.gdut.edu.cn/new/login";
 

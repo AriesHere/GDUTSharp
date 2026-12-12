@@ -21,6 +21,7 @@ public class Term
 
     public Term(string value)
     {
+        if (string.IsNullOrWhiteSpace(value)) return;
         if (value.Length is not (5 or 6)) throw new InvalidCastException("预料之外的字符串长度");
         Year = int.Parse(value[0..4]);
         var r = Enum.TryParse<TermPeriod>(value[4..^0], out var period);

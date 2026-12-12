@@ -69,6 +69,18 @@ public static partial class Helper
         }
     }
 
+    extension(TextReader reader)
+    {
+        /// <summary>读取非空行</summary>
+        public string ReadValidLine()
+        {
+            string? content;
+            do content = reader.ReadLine();
+            while (string.IsNullOrWhiteSpace(content));
+            return content;
+        }
+    }
+
     public static Dictionary<TKey, TValue> AddIfNotExist<TKey, TValue>(this Dictionary<TKey, TValue> dictionary, TKey key, TValue value) where TKey : notnull
     {
         if (!dictionary.TryGetValue(key, out _))

@@ -39,7 +39,6 @@ public class AcademicAffairsService(
     protected readonly IAuthService _authService = authService;
     protected readonly int _maxPage = options.Value.MaxPage;
     protected readonly int _itemPerRequest = options.Value.ItemPerRequest;
-    protected const int IvLength = 16;
 
     protected virtual async Task<List<TResult>?> GetData<TResult, TDto, TDtoCollection>(
         CookieContainer cookies,
@@ -114,11 +113,14 @@ public class AcademicAffairsService(
                     }
                 case LoginType.Self:
                     {
-                        request = new(HttpMethod.Get, GSConst.AuthServerAuth + GSConst.AcademicAffairsUnderLogin);
+                        request = new(HttpMethod.Get, GSConst.AcademicAffairsWelcome);
                         response = await _client.SendAsync(cookies, request, false, token);
                         request.Dispose();
-                        if (response.StatusCode == HttpStatusCode.OK)   // 需要登录
+                        using var stream = response.Content.ReadAsStream(token);
+                        using var reader = new StreamReader(stream);
+                        if (reader.ReadValidLine().StartsWith("<!DOCTYPE html>"))   // 需要登录
                         {
+                            _logger.LogInformation("需要登录");
                             response.Dispose();
                             if (loginInfo is null)
                             {
@@ -134,8 +136,7 @@ public class AcademicAffairsService(
                             var content = new Dictionary<string, string>
                             {
                                 { "account", loginInfo.UserName },
-                                { "pwd", Convert.ToHexString(
-                                    CryptoHelper.AES_CBC_PKCS7_Encrypt(loginInfo.Password.ToBytes(), plaintext, RandomNumberGenerator.GetBytes(IvLength))) },
+                                { "pwd", Convert.ToHexString(CryptoHelper.AES_ECB_PKCS7_Encrypt(loginInfo.Password.ToBytes(), plaintext)) },
                                 { "verifycode", loginInfo.Captcha },
                             };
                             request = ICommonClient.CreateRequest(
