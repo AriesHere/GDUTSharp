@@ -64,6 +64,11 @@ namespace GDUTSharp.Shared.Json;
 [JsonSerializable(typeof(NoticeCollection))]
 [JsonSerializable(typeof(List<Notice>))]
 
+[JsonSerializable(typeof(Building))]
+[JsonSerializable(typeof(BuildingDto))]
+[JsonSerializable(typeof(BuildingDtoCollection))]
+[JsonSerializable(typeof(List<Building>))]
+
 [JsonSerializable(typeof(AuthServerCaptcha))]
 [JsonSerializable(typeof(SliderTrackDto))]
 [JsonSerializable(typeof(SliderPayloadDto))]

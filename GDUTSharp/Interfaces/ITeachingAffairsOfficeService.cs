@@ -17,4 +17,11 @@ public interface ITeachingAffairsOfficeService
     /// <summary>登录</summary>
     /// <remarks>这里使用的是自有登录，因为暂时无法处理统一认证中心认证教务处时“系统异常”的问题</remarks>
     public Task<bool> Login(CookieContainer cookies, LoginInfo? loginInfo = null, CancellationToken token = default);
+
+    /// <summary>获取建筑信息</summary>
+    /// <remarks>
+    /// 注意：排序较为混乱，建议按 <see cref="Building.Campus"/> 拆分成多个列表，再分别按 <see cref="Building.BuildingName"/> 排字典序后使用
+    /// </remarks>
+    /// <returns>返回一个按 <see cref="Building.Campus"/> 分组连续的建筑列表</returns>
+    public Task<List<Building>?> GetBuildings(CookieContainer cookies, CancellationToken token = default);
 }

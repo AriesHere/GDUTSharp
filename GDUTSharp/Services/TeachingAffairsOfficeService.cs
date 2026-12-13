@@ -1,22 +1,19 @@
 ﻿using System.Net;
+using System.Net.Http.Json;
 using GDUTSharp.Interfaces;
 using GDUTSharp.Shared;
 using GDUTSharp.Shared.Attributes;
 using GDUTSharp.Shared.Exceptions;
+using GDUTSharp.Shared.Json;
 using GDUTSharp.Shared.Type;
 using Microsoft.Extensions.Logging;
 
 namespace GDUTSharp.Services;
 
 [RegisterToDI(nameof(ITeachingAffairsOfficeService))]
-public class TeachingAffairsOfficeService(
-    ILogger<TeachingAffairsOfficeService> logger,
-    ICommonClient client,
-    IAuthService auth)
-    : ITeachingAffairsOfficeService
+public class TeachingAffairsOfficeService(ILogger<TeachingAffairsOfficeService> logger, ICommonClient client) : ITeachingAffairsOfficeService
 {
     protected readonly ILogger<TeachingAffairsOfficeService> _logger = logger;
-    protected readonly IAuthService _authService = auth;
     protected readonly ICommonClient _client = client;
 
     public virtual async Task<bool> LoginStatus(CookieContainer cookies, CancellationToken token = default)
@@ -84,6 +81,21 @@ public class TeachingAffairsOfficeService(
         {
             Log.TryFailed(_logger, "登录", e);
             return false;
+        }
+    }
+
+    public virtual async Task<List<Building>?> GetBuildings(CookieContainer cookies, CancellationToken token = default)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.TeachingAffairOfficeGetBuildings);
+            using var response = await _client.SendAsync(cookies, request, false, token);
+            return await response.Content.ReadFromJsonAsync(AppJsonContext.Default.BuildingDtoCollection, token);
+        }
+        catch (Exception e)
+        {
+            Log.TryFailed(_logger, "获取建筑信息", e);
+            return null;
         }
     }
 }
