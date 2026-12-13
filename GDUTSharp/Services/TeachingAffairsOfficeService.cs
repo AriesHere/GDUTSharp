@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Security.Cryptography;
-using System.Text;
+﻿using System.Net;
 using GDUTSharp.Interfaces;
 using GDUTSharp.Shared;
 using GDUTSharp.Shared.Attributes;
@@ -23,6 +19,19 @@ public class TeachingAffairsOfficeService(
     protected readonly IAuthService _authService = auth;
     protected readonly ICommonClient _client = client;
 
+    public virtual async Task<bool> LoginStatus(CookieContainer cookies, CancellationToken token = default)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.TeachingAffairOfficeWelcome);
+            using var response = await _client.SendAsync(cookies, request, false, token);
+            return true;
+        }
+        catch (CrossSiteException)   // 需要登录（这里应该是跳转到了微信认证，但我们不走这条路）
+        {
+            return false;
+        }
+    }
 
     public virtual async Task<byte[]?> GetCaptcha(CookieContainer cookies, CancellationToken token = default)
     {
@@ -39,78 +48,42 @@ public class TeachingAffairsOfficeService(
         }
     }
 
-    public virtual async Task<bool> Login(
-        CookieContainer cookies,
-        LoginInfo? loginInfo = null,
-        LoginType loginType = LoginType.AuthServer,
-        CancellationToken token = default)
+    public virtual async Task<bool> Login(CookieContainer cookies, LoginInfo? loginInfo = null, CancellationToken token = default)
     {
-        HttpRequestMessage? request = null;
-        HttpResponseMessage? response = null;
         try
         {
-            switch (loginType)
+            if (await LoginStatus(cookies, token))
+                return true;
+            else
             {
-                case LoginType.AuthServer:
-                    {
-                        throw new NotImplementedException();
-                        // 以下复制自 AcademicAffairsService.Login，需要修改
-                        //response = await _authService.LoginAndAuth(cookies, AuthServices.AcademicAffairs, loginInfo, token);
-                        //if (response is null) return false;
-                        //using var reader = new StreamReader(response.Content.ReadAsStream(token));
-                        //reader.ReadLine();  // skip
-                        //return reader.ReadLine()?.StartsWith("<!-- 移动端 -->") == false;
-                    }
-                case LoginType.Self:
-                    try
-                    {
-                        request = new(HttpMethod.Get, GSConst.TeachingAffairOfficeWelcome);
-                        response = await _client.SendAsync(cookies, request, false, token);
-                    }
-                    catch (CrossSiteException)   // 需要登录（这里应该是跳转到了微信认证，但我们不走这条路）
-                    {
-                        response?.Dispose();
-                        if (loginInfo is null)
-                        {
-                            Log.LoginFailed(_logger, null);
-                            return false;
-                        }
-                        if (loginInfo.Captcha.Length != 4)
-                        {
-                            Log.CaptchaFailed(_logger, null);
-                            return false;
-                        }
-                        var plaintext = loginInfo.Captcha.Repeat(4).ToBytes();
-                        var content = new Dictionary<string, string>
-                        {
-                            { "account", loginInfo.UserName },
-                            { "password", Convert.ToHexString(CryptoHelper.AES_ECB_PKCS7_Encrypt(loginInfo.Password.ToBytes(), plaintext)) },
-                            { "vcode", loginInfo.Captcha },
-                        };
-                        request = ICommonClient.CreateRequest(
-                            HttpMethod.Post, GSConst.TeachingAffairOfficeSelfLogin, content, GSConst.TeachingAffairOfficeSelfLogin);
-                        response = await _client.SendAsync(cookies, request, false, token);
-                        return !(await response.Content.ReadAsStringAsync(token)).StartsWith("{\"code\":-");
-                    }
-                    finally
-                    {
-                        request?.Dispose();
-                        response?.Dispose();
-                    }
-                    return true;
-                default:
-                    throw new InvalidDataException();
+                Log.Login(_logger);
+                if (loginInfo is null)
+                {
+                    Log.LoginFailed(_logger, null);
+                    return false;
+                }
+                if (loginInfo.Captcha.Length != 4)
+                {
+                    Log.CaptchaFailed(_logger, null);
+                    return false;
+                }
+                var plaintext = loginInfo.Captcha.Repeat(4).ToBytes();
+                var content = new Dictionary<string, string>
+                {
+                    { "account", loginInfo.UserName },
+                    { "password", Convert.ToHexString(CryptoHelper.AES_ECB_PKCS7_Encrypt(loginInfo.Password.ToBytes(), plaintext)) },
+                    { "vcode", loginInfo.Captcha },
+                };
+                using var request = ICommonClient.CreateRequest(
+                    HttpMethod.Post, GSConst.TeachingAffairOfficeSelfLogin, content, GSConst.TeachingAffairOfficeSelfLogin);
+                using var response = await _client.SendAsync(cookies, request, false, token);
+                return !(await response.Content.ReadAsStringAsync(token)).StartsWith("{\"code\":-");
             }
         }
         catch (Exception e)
         {
             Log.TryFailed(_logger, "登录", e);
             return false;
-        }
-        finally
-        {
-            request?.Dispose();
-            response?.Dispose();
         }
     }
 }

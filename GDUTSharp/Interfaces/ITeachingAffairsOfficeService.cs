@@ -10,10 +10,11 @@ public interface ITeachingAffairsOfficeService
     /// <returns>JFIF 格式</returns>
     public Task<byte[]?> GetCaptcha(CookieContainer cookies, CancellationToken token = default);
 
+    /// <summary>检查登录状态</summary>
+    /// <returns>若登录状态有效，则返回 true</returns>
+    public Task<bool> LoginStatus(CookieContainer cookies, CancellationToken token = default);
+
     /// <summary>登录</summary>
-    public Task<bool> Login(
-        CookieContainer cookies,
-        LoginInfo? loginInfo = null,
-        LoginType loginType = LoginType.AuthServer,
-        CancellationToken token = default);
+    /// <remarks>这里使用的是自有登录，因为暂时无法处理统一认证中心认证教务处时“系统异常”的问题</remarks>
+    public Task<bool> Login(CookieContainer cookies, LoginInfo? loginInfo = null, CancellationToken token = default);
 }

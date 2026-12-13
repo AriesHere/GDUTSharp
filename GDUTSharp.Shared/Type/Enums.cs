@@ -12,9 +12,13 @@ public enum LoginType
 /// <summary>支持统一认证中心认证的服务</summary>
 public enum AuthServices
 {
+    /// <summary>统一认证中心</summary>
     AuthServer,
+    /// <summary>教学服务系统</summary>
     AcademicAffairs,
+    /// <summary>图书馆</summary>
     Library,
+    /// <summary>融合门户</summary>
     Ehall,
 }
 
