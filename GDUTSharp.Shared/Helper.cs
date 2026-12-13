@@ -2,6 +2,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using GDUTSharp.Shared.Type;
 
 namespace GDUTSharp.Shared;
 
@@ -78,6 +79,29 @@ public static partial class Helper
             do content = reader.ReadLine();
             while (string.IsNullOrWhiteSpace(content));
             return content;
+        }
+    }
+
+    extension(List<Building> buildings)
+    {
+        /// <summary>将建筑列表按校区拆分并按建筑名称字典序排列</summary>
+        public Dictionary<string, List<Building>> Process()
+        {
+            var result = new Dictionary<string, List<Building>>();
+            foreach (var building in buildings)
+            {
+                if (!result.TryGetValue(building.Campus, out var list))
+                {
+                    list = [];
+                    result.Add(building.Campus, list);
+                }
+                list.Add(building);
+            }
+            foreach (var item in result)
+            {
+                item.Value.Sort((x, y) => string.Compare(x.Name, y.Name, StringComparison.Ordinal));
+            }
+            return result;
         }
     }
 

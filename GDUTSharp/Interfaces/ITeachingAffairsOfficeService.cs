@@ -20,7 +20,8 @@ public interface ITeachingAffairsOfficeService
 
     /// <summary>获取建筑信息</summary>
     /// <remarks>
-    /// 注意：排序较为混乱，建议按 <see cref="Building.Campus"/> 拆分成多个列表，再分别按 <see cref="Building.BuildingName"/> 排字典序后使用
+    /// 注意：排序较为混乱，建议按 <see cref="Building.Campus"/> 拆分成多个列表，再分别按 <see cref="Building.BuildingName"/> 排字典序后使用<br/>
+    /// <see cref="GDUTSharp.Shared.Helper.Process(List{Building})"/> 对此提供了一个实现
     /// </remarks>
     /// <returns>返回一个按 <see cref="Building.Campus"/> 分组连续的建筑列表</returns>
     public Task<List<Building>?> GetBuildings(CookieContainer cookies, CancellationToken token = default);
