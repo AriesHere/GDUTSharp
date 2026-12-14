@@ -29,4 +29,8 @@ public interface ITeachingAffairsOfficeService
     /// <summary>获取教室信息</summary>
     /// <remarks><paramref name="buildingId"/> 请通过 <see cref="GetBuildings"/> 获取</remarks>
     public Task<List<Classroom>?> GetClassrooms(CookieContainer cookies, string buildingId, CancellationToken token = default);
+
+    /// <summary>获取某建筑对应日期下所有课室的课程</summary>
+    /// <remarks>当 <paramref name="date"/> 为 null 时，获取当日课程</remarks>
+    public Task<List<Lesson>?> GetLessons(CookieContainer cookies, string buildingId, DateOnly? date = null, CancellationToken token = default);
 }

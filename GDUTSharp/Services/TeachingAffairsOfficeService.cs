@@ -129,4 +129,25 @@ public class TeachingAffairsOfficeService(ILogger<TeachingAffairsOfficeService> 
             return null;
         }
     }
+
+    public virtual async Task<List<Lesson>?> GetLessons(
+        CookieContainer cookies,
+        string buildingId,
+        DateOnly? date = null,
+        CancellationToken token = default)
+    {
+        try
+        {
+            var url = date is null ? GSConst.TeachingAffairOfficeGetTodayOccupiedClassrooms + buildingId:
+                string.Format(GSConst.TeachingAffairOfficeGetOccupiedClassrooms, buildingId, ((DateOnly)date).ToString("yyyy-MM-dd"));
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            using var response = await _client.SendAsync(cookies, request, false, token);
+            return await response.Content.ReadFromJsonAsync(AppJsonContext.Default.LessonTeachingAffairsOfficeDtoCollection, token);
+        }
+        catch (Exception e)
+        {
+            Log.TryFailed(_logger, "获取课程信息", e);
+            return null;
+        }
+    }
 }

@@ -7,11 +7,20 @@ namespace GDUTSharp.Shared.Type.DTO;
 #pragma warning disable IDE1006 // Naming Styles
 
 /// <remarks>
-/// 在 <see cref="Services.DataService.GetLessons"/> 方法中通过 { "sort", "zc,xq,jcdm" } 来保证按时间排序，以获得更好的性能
+/// 仅用于处理教学服务系统返回的数据<br/>
+/// 在 <see cref="Services.AcademicAffairsService.GetLessons"/> 方法中通过 { "sort", "zc,xq,jcdm" } 来保证按时间排序，以获得更好的性能
 /// </remarks>
 public class LessonDtoCollection : DtoCollectionBase<Lesson, LessonDto>
 {
     public override List<Lesson> Convert() => [..this];
+}
+
+/// <remarks>仅用于处理教务处返回的数据</remarks>
+public class LessonTeachingAffairsOfficeDtoCollection
+{
+    public List<Lesson> data { get; set; } = [];
+
+    public static implicit operator List<Lesson>(LessonTeachingAffairsOfficeDtoCollection? collection) => collection is null ? [] : [.. collection.data];
 }
 
 public class LessonDto

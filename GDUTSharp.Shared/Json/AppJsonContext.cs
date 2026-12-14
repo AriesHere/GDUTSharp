@@ -15,6 +15,7 @@ namespace GDUTSharp.Shared.Json;
 [JsonSerializable(typeof(Lesson))]
 [JsonSerializable(typeof(LessonDto))]
 [JsonSerializable(typeof(LessonDtoCollection))]
+[JsonSerializable(typeof(LessonTeachingAffairsOfficeDtoCollection))]
 [JsonSerializable(typeof(List<Lesson>))]
 
 [JsonSerializable(typeof(ExamSchedule))]
