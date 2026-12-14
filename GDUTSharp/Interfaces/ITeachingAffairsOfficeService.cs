@@ -25,4 +25,8 @@ public interface ITeachingAffairsOfficeService
     /// </remarks>
     /// <returns>返回一个按 <see cref="Building.Campus"/> 分组连续的建筑列表</returns>
     public Task<List<Building>?> GetBuildings(CookieContainer cookies, CancellationToken token = default);
+
+    /// <summary>获取教室信息</summary>
+    /// <remarks><paramref name="buildingId"/> 请通过 <see cref="GetBuildings"/> 获取</remarks>
+    public Task<List<Classroom>?> GetClassrooms(CookieContainer cookies, string buildingId, CancellationToken token = default);
 }

@@ -22,6 +22,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Log.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Type\BookInfo.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Type\Building.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Type\Classroom.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Type\CourseSel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Type\DTO\BookInfoDto.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Type\DTO\BuildingDto.cs" />

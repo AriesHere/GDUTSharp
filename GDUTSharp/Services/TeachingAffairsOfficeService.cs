@@ -98,4 +98,35 @@ public class TeachingAffairsOfficeService(ILogger<TeachingAffairsOfficeService> 
             return null;
         }
     }
+
+
+    public virtual async Task<List<Classroom>?> GetClassrooms(CookieContainer cookies, string buildingId, CancellationToken token = default)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.TeachingAffairOfficeGetAllClassrooms + buildingId);
+            using var response = await _client.SendAsync(cookies, request, false, token);
+            var content = await response.Content.ReadAsStringAsync(token);
+            List<Classroom> result = [];
+            content.Extract("<th class=\"js\">", "</th>", out var cur); // skip
+            // TODO: 由于早期开发时 Extract() 的设计缺陷，这里只能通过这种方法来结束循环，需要替换为更优雅的实现
+            // 认为课室数量不会超过 128，课室名称长度不会超过 32
+            for (int i = 0; i < 128; i++)
+            {
+                var classroom = new Classroom
+                {
+                    Name = content.Extract("<th class=\"js\">", "</th>", out cur, cur),
+                    Capacity = int.Parse(content.Extract("<td data-rnrs=\"", "\"", out cur, cur)),
+                };
+                if (classroom.Name.Length > 32) break;
+                else result.Add(classroom);
+            }
+            return result;
+        }
+        catch (Exception e)
+        {
+            Log.TryFailed(_logger, "获取教室信息", e);
+            return null;
+        }
+    }
 }
