@@ -75,7 +75,12 @@ public interface IAcademicAffairsService
     public Task<List<ExamSchedule>?> GetExamSchedule(CookieContainer cookies, Term term, CancellationToken token = default);
 
     /// <summary>课程成绩信息</summary>
+    /// <remarks><paramref name="term"/> 为 null 时获取的是所有课程成绩</remarks>
     public Task<List<CourseScore>?> GetCourseScore(CookieContainer cookies, Term? term = null, CancellationToken token = default);
+
+    /// <summary>课程成绩详情</summary>
+    /// <remarks><paramref name="term"/> 为 null 时获取的是所有课程成绩详情</remarks>
+    public Task<List<CourseScoreDetail>?> GetCourseScoreDetail(CookieContainer cookies, Term? term = null, CancellationToken token = default);
 
     /// <summary>选课页面中显示的可选课程</summary>
     public Task<List<CourseSel>?> GetCourseSelection(CookieContainer cookies, CancellationToken token = default);

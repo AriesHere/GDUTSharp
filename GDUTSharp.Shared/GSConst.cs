@@ -53,6 +53,9 @@ public static class GSConst
     /// <summary>本科生获取课程成绩</summary>
     public const string AcademicAffairsUnderCourseScore = "https://jxfw.gdut.edu.cn/xskccjxx!getDataList.action";
 
+    /// <summary>本科生获取课程成绩详情</summary>
+    public const string AcademicAffairsUnderCourseScoreDetail = "https://jxfw.gdut.edu.cn/xscjsq!getCjDataList.action";
+
     /// <summary>本科生教学服务系统统一认证登录链接</summary>
     /// <remarks>需要拼在 <see cref="AuthServerAuth"/> 末尾</remarks>
     public const string AcademicAffairsUnderLogin = "https://jxfw.gdut.edu.cn/new/ssoLogin";

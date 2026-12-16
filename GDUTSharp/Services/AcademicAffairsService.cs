@@ -55,6 +55,7 @@ public class AcademicAffairsService(
             requestContent["page"] = $"{i}";
             using var request = ICommonClient.CreateRequest(HttpMethod.Post, url, requestContent, url);
             using HttpResponseMessage response = await _client.SendAsync(cookies, request, false, token);
+            _logger.LogCritical("{}", await response.Content.ReadAsStringAsync(token));
             var temp = await response.Content.ReadFromJsonAsync(jsonTypeInfo, token);
             var tempResult = temp?.Convert();
             if (r is null)
@@ -335,6 +336,30 @@ public class AcademicAffairsService(
         catch (Exception e)
         {
             Log.TryFailed(_logger, "请求考试成绩", e);
+            return null;
+        }
+    }
+
+    public virtual async Task<List<CourseScoreDetail>?> GetCourseScoreDetail(CookieContainer cookies, Term? term = null, CancellationToken token = default)
+    {
+        try
+        {
+            var requestContent = new Dictionary<string, string>
+                {
+                    { "xnxqdm", $"{term?.Code6}" },
+                    { "sort", "xnxqdm" },
+                };
+            var result = await GetData<CourseScoreDetail, CourseScoreDetailDto, CourseScoreDetailDtoCollection>(
+                cookies,
+                GSConst.AcademicAffairsUnderCourseScoreDetail,
+                requestContent,
+                AppJsonContext.Context.CourseScoreDetailDtoCollection,
+                token);
+            return result;
+        }
+        catch (Exception e)
+        {
+            Log.TryFailed(_logger, "请求课程成绩详情", e);
             return null;
         }
     }
