@@ -2,6 +2,13 @@
 
 namespace GDUTSharp.Shared.Type;
 
+/// <summary>课程成绩</summary>
+/// <remarks>
+/// 若尚未在教学服务系统中完成教师评价，则 <see cref="ScoreCode"/> 为空且 <see cref="Score"/> 
+/// 和 <see cref="Gp"/> 为 -1。仅完成教师评价后才会有具体成绩，且 <see cref="ScoreCode"/> 有值<br/>
+/// 不过即使未完成教师评价，仍可以通过 <see cref="GDUTSharp.Shared.Type.CourseScoreDetail"/>
+/// 看到具体成绩和有效的 <see cref="ScoreCode"/>。
+/// </remarks>
 [OverrideToString]
 public partial class CourseScore
 {
@@ -17,18 +24,16 @@ public partial class CourseScore
     public string Type { get; set; } = string.Empty;
 
     /// <summary>成绩代码</summary>
-    /// <remarks>推测是成绩的唯一标识，若为空，可能在教学服务系统中尚未显示具体成绩，此时 <see cref="Score"/> 和 <see cref="Gp"/> 为 -1</remarks>
+    /// <remarks>推测是成绩的唯一标识</remarks>
     public string ScoreCode { get; set; } = string.Empty;
 
     /// <summary>绩点</summary>
-    /// <remarks>若为 -1，表示系统中尚未显示具体成绩</remarks>
     public float Gp { get; set; } = -1;
 
     /// <summary>课程名称</summary>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>分数</summary>
-    /// <remarks>若为 -1，表示系统中尚未显示具体成绩</remarks>
     public int Score { get; set; } = -1;
 
     /// <summary>考试性质</summary>
