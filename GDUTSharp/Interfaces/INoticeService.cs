@@ -1,5 +1,4 @@
-﻿using System.Net;
-using GDUTSharp.Shared;
+﻿using GDUTSharp.Shared;
 using GDUTSharp.Shared.Type;
 
 namespace GDUTSharp.Interfaces;
@@ -30,12 +29,10 @@ public interface INoticeService
         CancellationToken token = default);
 
     /// <remarks>
-    /// <param name="departmentId">通过 <see cref="Preprocess(CookieContainer, CancellationToken)"/> 获取（副分类）</param>
-    /// <param name="newsTypeId">通过 <see cref="Preprocess(CookieContainer, CancellationToken)"/> 获取（主分类）</param>
-    /// <para>
     /// <b>注意：</b>本方法中返回值的 <see cref="NoticeCollection.Total"/> 为总查询到的条数
-    /// </para>
     /// </remarks>
+    /// <param name="departmentId">通过 <see cref="Preprocess"/> 获取（副分类）</param>
+    /// <param name="newsTypeId">通过 <see cref="Preprocess"/> 获取（主分类）</param>
     public Task<NoticeCollection?> QueryNotices(
         int pageNumber,
         int pageSize = DefaultPageSize,
@@ -47,10 +44,12 @@ public interface INoticeService
         CancellationToken token = default);
 
     /// <summary>拼接通知详情的 url</summary>
+    /// TODO: 此方法已由 <see cref="Notice"/> 内部实现，不再需要在此定义
     public static string GetNoticeDetailUrl(string id) => GSConst.NoticeDetail + id;
 
     /// <summary>拼接通知图片的 url</summary>
     /// <remarks><paramref name="imageUrl"/> 是 <see cref="Notice.ImageUrl"/></remarks>
     /// <param name="imageUrl">使用 <see cref="Notice.ImageUrl"/></param>
+    /// TODO: 此方法已由 <see cref="Notice"/> 内部实现，不再需要在此定义
     public static string GetNoticeImageUrl(string imageUrl) => GSConst.NoticeBase + imageUrl;
 }
