@@ -11,9 +11,10 @@ using Microsoft.Extensions.Logging;
 namespace GDUTSharp.Services;
 
 [RegisterToDI(nameof(ITeachingAffairsOfficeService))]
-public class TeachingAffairsOfficeService(ILogger<TeachingAffairsOfficeService> logger, ICommonClient client) : ITeachingAffairsOfficeService
+public class TeachingAffairsOfficeService(ILogger<TeachingAffairsOfficeService> logger, IAuthService auth, ICommonClient client) : ITeachingAffairsOfficeService
 {
     protected readonly ILogger<TeachingAffairsOfficeService> _logger = logger;
+    protected readonly IAuthService _auth = auth;
     protected readonly ICommonClient _client = client;
 
     public virtual async Task<bool> LoginStatus(CookieContainer cookies, CancellationToken token = default)
@@ -45,36 +46,44 @@ public class TeachingAffairsOfficeService(ILogger<TeachingAffairsOfficeService> 
         }
     }
 
-    public virtual async Task<bool> Login(CookieContainer cookies, LoginInfo? loginInfo = null, CancellationToken token = default)
+    public virtual async Task<bool> Login(CookieContainer cookies, LoginInfo? loginInfo = null, LoginType loginType = LoginType.AuthServer, CancellationToken token = default)
     {
         try
         {
-            if (await LoginStatus(cookies, token))
-                return true;
-            else
+            switch (loginType)
             {
-                Log.Login(_logger);
-                if (loginInfo is null)
-                {
-                    Log.LoginFailed(_logger, null);
-                    return false;
-                }
-                if (loginInfo.Captcha.Length != 4)
-                {
-                    Log.CaptchaFailed(_logger, null);
-                    return false;
-                }
-                var plaintext = loginInfo.Captcha.Repeat(4).ToBytes();
-                var content = new Dictionary<string, string>
-                {
-                    { "account", loginInfo.UserName },
-                    { "password", Convert.ToHexString(CryptoHelper.AES_ECB_PKCS7_Encrypt(loginInfo.Password.ToBytes(), plaintext)) },
-                    { "vcode", loginInfo.Captcha },
-                };
-                using var request = ICommonClient.CreateRequest(
-                    HttpMethod.Post, GSConst.TeachingAffairOfficeSelfLogin, content, GSConst.TeachingAffairOfficeSelfLogin);
-                using var response = await _client.SendAsync(cookies, request, false, token);
-                return !(await response.Content.ReadAsStringAsync(token)).StartsWith("{\"code\":-");
+                case LoginType.Self:
+                    {
+                        Log.Login(_logger);
+                        if (loginInfo is null)
+                        {
+                            Log.LoginFailed(_logger, null);
+                            return false;
+                        }
+                        if (loginInfo.Captcha.Length != 4)
+                        {
+                            Log.CaptchaFailed(_logger, null);
+                            return false;
+                        }
+                        var plaintext = loginInfo.Captcha.Repeat(4).ToBytes();
+                        var content = new Dictionary<string, string>
+                        {
+                            { "account", loginInfo.UserName },
+                            { "password", Convert.ToHexString(CryptoHelper.AES_ECB_PKCS7_Encrypt(loginInfo.Password.ToBytes(), plaintext)) },
+                            { "vcode", loginInfo.Captcha },
+                        };
+                        using var request = ICommonClient.CreateRequest(
+                            HttpMethod.Post, GSConst.TeachingAffairOfficeSelfLogin, content, GSConst.TeachingAffairOfficeSelfLogin);
+                        using var response = await _client.SendAsync(cookies, request, false, token);
+                        return !(await response.Content.ReadAsStringAsync(token)).StartsWith("{\"code\":-");
+                    }
+                case LoginType.AuthServer:
+                default:
+                    {
+                        using var response = await _auth.LoginAndAuth(cookies, AuthServices.TeachingAffairsOffice, loginInfo, token);
+                        if (response is null) return false;
+                        return response.StatusCode == HttpStatusCode.InternalServerError;
+                    }
             }
         }
         catch (Exception e)

@@ -139,6 +139,7 @@ public static class CommonClientExtensions
         services.Configure<HttpOptions>(configuration.GetSection(nameof(HttpOptions)))
             .AddSingleton<HttpConcurrencyLimiter>()
             .AddTransient<RetryHandler>()
+            .AddTransient<HttpsUpgradeHandler>()
             .AddTransient<ICommonClient, CommonClient>()
             .AddHttpClient(ClientName, (sp, client) =>
             {
@@ -157,7 +158,8 @@ public static class CommonClientExtensions
                 };
                 return handler;
             })
-            .AddHttpMessageHandler<RetryHandler>();
+            .AddHttpMessageHandler<RetryHandler>()
+            .AddHttpMessageHandler<HttpsUpgradeHandler>();
 
         return services;
     }

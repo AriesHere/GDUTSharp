@@ -66,3 +66,20 @@ public partial class RetryHandler(ILogger<RetryHandler> logger, IOptions<HttpOpt
         return clone;
     }
 }
+
+// 自动将白名单内网站从 http 升级为 https
+public class HttpsUpgradeHandler : DelegatingHandler
+{
+    private readonly string[] _hostSuffixes = ["jwcwx.gdut.edu.cn"];
+
+    protected override Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        if (request.RequestUri is { Scheme: "http" } uri &&
+            _hostSuffixes.Any(s => uri.Host.EndsWith(s, StringComparison.OrdinalIgnoreCase)))
+        {
+            request.RequestUri = new UriBuilder(uri) { Scheme = "https", Port = 443 }.Uri;
+        }
+        return base.SendAsync(request, cancellationToken);
+    }
+}

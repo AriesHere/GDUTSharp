@@ -16,6 +16,8 @@ public enum AuthServices
     AuthServer,
     /// <summary>教学服务系统</summary>
     AcademicAffairs,
+    /// <summary>教务处</summary>
+    TeachingAffairsOffice,
     /// <summary>图书馆</summary>
     Library,
     /// <summary>融合门户</summary>

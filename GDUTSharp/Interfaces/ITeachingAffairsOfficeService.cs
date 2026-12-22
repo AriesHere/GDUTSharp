@@ -16,7 +16,7 @@ public interface ITeachingAffairsOfficeService
 
     /// <summary>登录</summary>
     /// <remarks>这里使用的是自有登录，因为暂时无法处理统一认证中心认证教务处时“系统异常”的问题</remarks>
-    public Task<bool> Login(CookieContainer cookies, LoginInfo? loginInfo = null, CancellationToken token = default);
+    public Task<bool> Login(CookieContainer cookies, LoginInfo? loginInfo = null, LoginType loginType = LoginType.AuthServer, CancellationToken token = default);
 
     /// <summary>获取建筑信息</summary>
     /// <remarks>
