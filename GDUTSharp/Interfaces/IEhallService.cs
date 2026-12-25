@@ -16,6 +16,7 @@ namespace GDUTSharp.Interfaces;
 /// <see cref="GetCampusNetworkInfo"/>，不知为何，它们的返回值始终为 {"errcode":"0","errmsg":"请求成功","data":null}
 /// </para>
 /// </remarks>
+[Obsolete("即将在下一个版本移除")]
 public interface IEhallService
 {
     /// <summary>通过统一认证中心登录</summary>
@@ -27,10 +28,8 @@ public interface IEhallService
     public Task<(string CampusCardWid, string CampusNetwork)?> GetWid(CookieContainer cookies, string cardWid, CancellationToken token = default);
 
     /// <summary>获取校园卡余额和卡号</summary>
-    [Obsolete("尚不可用", error: true)]
     public Task<(decimal Balance, string CardId)?> GetCampusCardInfo(CookieContainer cookies, string cardWid, string wid, CancellationToken token = default);
 
     /// <summary>获取校园网余额和剩余月数</summary>
-    [Obsolete("尚不可用", error: true)]
     public Task<(decimal Balance, int RemainingMonths)?> GetCampusNetworkInfo(CookieContainer cookies, string cardWid, string wid, CancellationToken token = default);
 }

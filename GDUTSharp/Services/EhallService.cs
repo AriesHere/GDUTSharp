@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace GDUTSharp.Services;
 
+[Obsolete("即将在下一个版本移除")]
 [RegisterToDI(nameof(IEhallService))]
 public class EhallService(ILogger<EhallService> logger, ICommonClient client, IAuthService auth) : IEhallService
 {
