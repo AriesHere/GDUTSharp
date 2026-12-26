@@ -17,20 +17,6 @@ public class TeachingAffairsOfficeService(ILogger<TeachingAffairsOfficeService> 
     protected readonly IAuthService _auth = auth;
     protected readonly ICommonClient _client = client;
 
-    public virtual async Task<bool> LoginStatus(CookieContainer cookies, CancellationToken token = default)
-    {
-        try
-        {
-            using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.TeachingAffairOfficeWelcome);
-            using var response = await _client.SendAsync(cookies, request, false, token);
-            return true;
-        }
-        catch (CrossSiteException)   // 需要登录（这里应该是跳转到了微信认证，但我们不走这条路）
-        {
-            return false;
-        }
-    }
-
     public virtual async Task<byte[]?> GetCaptcha(CookieContainer cookies, CancellationToken token = default)
     {
         try
