@@ -5,7 +5,7 @@
 
 ## 功能
 
-开发计划: [TODO](TODO.md)
+开发计划: [TODO](docs/TODO.md)
 
 GDUTSharp (保证支持 AOT):
 - 统一认证中心：`登录与注销`
