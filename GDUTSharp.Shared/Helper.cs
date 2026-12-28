@@ -1,13 +1,17 @@
 ﻿using System.Diagnostics;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using GDUTSharp.Shared.Type;
+using GDUTSharp.Shared.Json;
 
 namespace GDUTSharp.Shared;
 
 public static partial class Helper
 {
+    // string
     extension(string s)
     {
         public byte[] ToBytes() => Encoding.UTF8.GetBytes(s);
@@ -56,6 +60,7 @@ public static partial class Helper
         }
     }
 
+    // byte[]
     extension(byte[] bytes)
     {
         public string ToBase64() => Convert.ToBase64String(bytes);
@@ -70,6 +75,7 @@ public static partial class Helper
         }
     }
 
+    // TextReader
     extension(TextReader reader)
     {
         /// <summary>读取非空行</summary>
@@ -82,6 +88,7 @@ public static partial class Helper
         }
     }
 
+    // List<Building>
     extension(List<Building> buildings)
     {
         /// <summary>将建筑列表按校区拆分并按建筑名称字典序排列</summary>
@@ -103,6 +110,32 @@ public static partial class Helper
             }
             return result;
         }
+    }
+
+    // CookieContainer
+    extension(CookieContainer cookieContainer)
+    {
+        public void Save(string path)
+        {
+            var cookies = cookieContainer.GetAllCookies().Cast<Cookie>().ToList();
+            var json = JsonSerializer.Serialize(cookies, AppJsonContext.Context.ListCookie);
+            File.WriteAllText(path, json);
+        }
+
+        public static CookieContainer Load(string path)
+        {
+            var container = new CookieContainer();
+            if (!File.Exists(path)) return container;
+            var json = File.ReadAllText(path);
+            var nullable = JsonSerializer.Deserialize(json, AppJsonContext.Context.ListCookie);
+            if (nullable is { } cookies)
+            {
+                foreach (var cookie in cookies)
+                    container.Add(cookie);
+            }
+            return container;
+        }
+
     }
 
     public static Dictionary<TKey, TValue> AddIfNotExist<TKey, TValue>(this Dictionary<TKey, TValue> dictionary, TKey key, TValue value) where TKey : notnull
