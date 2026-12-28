@@ -1,15 +1,17 @@
-﻿using System.Text.Encodings.Web;
+﻿using System.Net;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Unicode;
-using GDUTSharp.Shared.Type.DTO;
 using GDUTSharp.Shared.Type;
+using GDUTSharp.Shared.Type.DTO;
 
 namespace GDUTSharp.Shared.Json;
 
 [JsonSourceGenerationOptions()]
 [JsonSerializable(typeof(List<int>))]
 [JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(List<Cookie>))]
 [JsonSerializable(typeof(Term))]
 
 [JsonSerializable(typeof(Lesson))]
@@ -85,7 +87,8 @@ public partial class AppJsonContext : JsonSerializerContext
         Encoder = JavaScriptEncoder.Create(
             UnicodeRanges.BasicLatin,
             UnicodeRanges.CjkUnifiedIdeographs,
-            UnicodeRanges.CjkSymbolsandPunctuation),
+            UnicodeRanges.CjkSymbolsandPunctuation,
+            UnicodeRanges.HalfwidthandFullwidthForms),
     };
 
     public static AppJsonContext Context { get; } = new(DefaultOptions);

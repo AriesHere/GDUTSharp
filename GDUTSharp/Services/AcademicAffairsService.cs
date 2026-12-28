@@ -1,7 +1,5 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json.Serialization.Metadata;
 using GDUTSharp.Interfaces;
 using GDUTSharp.Shared;
@@ -55,7 +53,6 @@ public class AcademicAffairsService(
             requestContent["page"] = $"{i}";
             using var request = ICommonClient.CreateRequest(HttpMethod.Post, url, requestContent, url);
             using HttpResponseMessage response = await _client.SendAsync(cookies, request, false, token);
-            _logger.LogCritical("{}", await response.Content.ReadAsStringAsync(token));
             var temp = await response.Content.ReadFromJsonAsync(jsonTypeInfo, token);
             var tempResult = temp?.Convert();
             if (r is null)
