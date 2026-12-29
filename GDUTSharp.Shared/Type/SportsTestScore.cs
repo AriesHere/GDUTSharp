@@ -21,29 +21,29 @@ public partial class SportsTestScore
     #region 体型
 
     /// <summary>身高，单位cm</summary>
-    public float Height_R { get; set; }
+    public decimal Height_R { get; set; }
 
     /// <summary>体重，单位kg</summary>
-    public float Weight_R { get; set; }
+    public decimal Weight_R { get; set; }
 
     /// <summary>身高体重原始得分</summary>
-    public int Figure_RS { get; set; }
+    public decimal Figure_RS { get; set; }
 
     /// <summary>身高体重加权得分</summary>
-    public float Figure_WS { get; set; }
+    public decimal Figure_WS { get; set; }
 
     #endregion
 
     #region 肺活量
 
     /// <summary>肺活量，单位mL</summary>
-    public int VitalCapacity_R { get; set; }
+    public decimal VitalCapacity_R { get; set; }
 
     /// <summary>肺活量原始得分</summary>
-    public int VitalCapacity_RS { get; set; }
+    public decimal VitalCapacity_RS { get; set; }
 
     /// <summary>肺活量加权得分</summary>
-    public float VitalCapacity_WS { get; set; }
+    public decimal VitalCapacity_WS { get; set; }
 
     #endregion
 
@@ -53,75 +53,75 @@ public partial class SportsTestScore
     public TimeOnly Meter50_R { get; set; }
 
     /// <summary>50 米跑原始得分</summary>
-    public int Meter50_RS { get; set; }
+    public decimal Meter50_RS { get; set; }
 
     /// <summary>50 米跑加权得分</summary>
-    public float Meter50_WS { get; set; }
+    public decimal Meter50_WS { get; set; }
 
     #endregion
 
     #region 坐位体前屈
 
     /// <summary>坐位体前屈，单位cm</summary>
-    public float SitAndReach_R { get; set; }
+    public decimal SitAndReach_R { get; set; }
 
     /// <summary>坐位体前屈原始得分</summary>
-    public int SitAndReach_RS { get; set; }
+    public decimal SitAndReach_RS { get; set; }
 
     /// <summary>坐位体前屈加权得分</summary>
-    public float SitAndReach_WS { get; set; }
+    public decimal SitAndReach_WS { get; set; }
 
     #endregion
 
     #region 立定跳远
 
     /// <summary>立定跳远，单位cm</summary>
-    public float StandingLongJump_R { get; set; }
+    public decimal StandingLongJump_R { get; set; }
 
     /// <summary>立定跳远原始得分</summary>
-    public int StandingLongJump_RS { get; set; }
+    public decimal StandingLongJump_RS { get; set; }
 
     /// <summary>立定跳远加权得分</summary>
-    public float StandingLongJump_WS { get; set; }
+    public decimal StandingLongJump_WS { get; set; }
 
     #endregion
 
     #region 跳绳
 
     /// <summary>跳绳，单位次</summary>
-    public int RopeSkipping_R { get; set; }
+    public decimal RopeSkipping_R { get; set; }
 
     /// <summary>跳绳原始得分</summary>
-    public int RopeSkipping_RS { get; set; }
+    public decimal RopeSkipping_RS { get; set; }
 
     /// <summary>跳绳加权得分</summary>
-    public float RopeSkipping_WS { get; set; }
+    public decimal RopeSkipping_WS { get; set; }
 
     #endregion
 
     #region 引体向上
 
     /// <summary>引体向上，单位次</summary>
-    public int PullUp_R { get; set; }
+    public decimal PullUp_R { get; set; }
 
     /// <summary>引体向上原始得分</summary>
-    public int PullUp_RS { get; set; }
+    public decimal PullUp_RS { get; set; }
 
     /// <summary>引体向上加权得分</summary>
-    public float PullUp_WS { get; set; }
+    public decimal PullUp_WS { get; set; }
 
     #endregion
 
     #region 仰卧起坐
 
     /// <summary>仰卧起坐，单位次</summary>
-    public int SitUp_R { get; set; }
+    public decimal SitUp_R { get; set; }
 
     /// <summary>仰卧起坐原始得分</summary>
-    public int SitUp_RS { get; set; }
+    public decimal SitUp_RS { get; set; }
 
     /// <summary>仰卧起坐加权得分</summary>
-    public float SitUp_WS { get; set; }
+    public decimal SitUp_WS { get; set; }
 
     #endregion
 
@@ -131,10 +131,10 @@ public partial class SportsTestScore
     public TimeOnly Meter1k_R { get; set; }
 
     /// <summary>1000 米跑原始得分</summary>
-    public int Meter1k_RS { get; set; }
+    public decimal Meter1k_RS { get; set; }
 
     /// <summary>1000 米跑加权得分</summary>
-    public float Meter1k_WS { get; set; }
+    public decimal Meter1k_WS { get; set; }
 
     #endregion
 
@@ -144,10 +144,10 @@ public partial class SportsTestScore
     public TimeOnly Meter800_R { get; set; }
 
     /// <summary>800 米跑原始得分</summary>
-    public int Meter800_RS { get; set; }
+    public decimal Meter800_RS { get; set; }
 
     /// <summary>800 米跑加权得分</summary>
-    public float Meter800_WS { get; set; }
+    public decimal Meter800_WS { get; set; }
 
     #endregion
 
@@ -157,13 +157,13 @@ public partial class SportsTestScore
     public TimeOnly RoundTrip_R { get; set; }
 
     /// <summary>50米×8往返跑原始得分</summary>
-    public int RoundTrip_RS { get; set; }
+    public decimal RoundTrip_RS { get; set; }
 
     /// <summary>50米×8往返跑加权得分</summary>
-    public float RoundTrip_WS { get; set; }
+    public decimal RoundTrip_WS { get; set; }
 
     #endregion
 
     /// <summary>加权总分</summary>
-    public float Score { get; set; }
+    public decimal Score { get; set; }
 }

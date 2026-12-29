@@ -1,6 +1,7 @@
 ﻿#pragma warning disable IDE1006 // Naming Styles
 
 using System.Text.Json.Serialization;
+using GDUTSharp.Shared.Json;
 
 namespace GDUTSharp.Shared.Type.DTO;
 
@@ -74,8 +75,8 @@ public class TeachingPlanDto
     public string kcflmc { get; set; } = string.Empty;
 
     /// <summary>学分</summary>
-    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
-    public float xf { get; set; }
+    [JsonConverter(typeof(StringToDecimalConverter))]
+    public decimal xf { get; set; }
 
     /// <summary>学时</summary>
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]

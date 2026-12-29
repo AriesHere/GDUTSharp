@@ -24,7 +24,7 @@ public partial class CourseSel
     public int ClassHour { get; set; }
 
     /// <summary>学分</summary>
-    public float Credit { get; set; }
+    public decimal Credit { get; set; }
 
     /// <summary>课程大类</summary>
     /// <remarks>即"专业基础课"等</remarks>

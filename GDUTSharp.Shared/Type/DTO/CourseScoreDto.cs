@@ -1,4 +1,5 @@
 ﻿using System.Text.Json.Serialization;
+using GDUTSharp.Shared.Json;
 
 namespace GDUTSharp.Shared.Type.DTO;
 
@@ -22,23 +23,23 @@ public class CourseScoreDto
     /// <remarks>即"专业基础课"等</remarks>
     public string kcdlmc { get; set; } = string.Empty;
 
-    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
-    public float cjjd { get; set; }
+    [JsonConverter(typeof(StringToDecimalConverter))]
+    public decimal cjjd { get; set; }
 
     public string cjdm { get; set; } = string.Empty;
 
     /// <summary>课程名称</summary>
     public string kcmc { get; set; } = string.Empty;
 
-    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
-    public int zcj { get; set; }
+    [JsonConverter(typeof(StringToDecimalConverter))]
+    public decimal zcj { get; set; }
 
     /// <summary>考试性质</summary>
     public string ksxzmc { get; set; } = string.Empty;
 
     /// <summary>学分</summary>
-    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
-    public float xf { get; set; }
+    [JsonConverter(typeof(StringToDecimalConverter))]
+    public decimal xf { get; set; }
 
     /// <summary>学时</summary>
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]

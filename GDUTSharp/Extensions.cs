@@ -13,7 +13,7 @@ public static partial class Extensions
         /// <remarks>
         /// 参照于 2021-10-28 发布的《广东工业大学全日制本科学生综合素质测评实施办法》设计
         /// </remarks>
-        public float GetGPA() => scores.Sum(x =>
+        public decimal GetGPA() => scores.Sum(x =>
         {
             if (x.Gp < 0)
             {
@@ -23,13 +23,13 @@ public static partial class Extensions
         }) / scores.Sum(x => x.Credit);
 
         /// <summary>学业成绩平均分</summary>
-        public float GetAverageGrade() => GetAverageGrade(scores.GetGPA());
+        public decimal GetAverageGrade() => GetAverageGrade(scores.GetGPA());
 
         /// <summary>学业成绩平均分</summary>
         /// <remarks>
         /// 参照于 2021-10-28 发布的《广东工业大学全日制本科学生综合素质测评实施办法》设计
         /// </remarks>
-        public static float GetAverageGrade(float gpa) => gpa * 10 + 50;
+        public static decimal GetAverageGrade(decimal gpa) => gpa * 10 + 50;
     }
 
     public static partial IServiceCollection AddGDUTSharp(this IServiceCollection services, IConfiguration configuration);

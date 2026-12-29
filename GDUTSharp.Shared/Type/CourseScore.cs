@@ -28,19 +28,19 @@ public partial class CourseScore
     public string ScoreCode { get; set; } = string.Empty;
 
     /// <summary>绩点</summary>
-    public float Gp { get; set; } = -1;
+    public decimal Gp { get; set; } = -1;
 
     /// <summary>课程名称</summary>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>分数</summary>
-    public int Score { get; set; } = -1;
+    public decimal Score { get; set; } = -1;
 
     /// <summary>考试性质</summary>
     public string ExamType { get; set; } = string.Empty;
 
     /// <summary>学分</summary>
-    public float Credit { get; set; }
+    public decimal Credit { get; set; }
 
     /// <summary>学时</summary>
     public int ClassHour { get; set; }

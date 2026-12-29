@@ -1,4 +1,5 @@
 ﻿using System.Text.Json.Serialization;
+using GDUTSharp.Shared.Json;
 
 namespace GDUTSharp.Shared.Type.DTO;
 
@@ -32,8 +33,8 @@ public class CourseSelDto
     public int zxs { get; set; }
 
     /// <summary>学分</summary>
-    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
-    public float xf { get; set; }
+    [JsonConverter(typeof(StringToDecimalConverter))]
+    public decimal xf { get; set; }
 
     /// <summary>课程大类</summary>
     /// <remarks>即"专业基础课"等</remarks>

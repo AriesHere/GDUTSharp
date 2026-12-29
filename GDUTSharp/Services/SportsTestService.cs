@@ -159,11 +159,11 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
             };
             // 身高体重
             var tempIndex = html.IndexOf("lblHeight", cur);
-            if (tempIndex != -1 && float.TryParse(html.Extract(">", '<', out cur, tempIndex), out var heightR))
+            if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var heightR))
                 result.Height_R = heightR;
             (result.Figure_RS, result.Figure_WS) = SetScore(html, "lblBMI", ref cur);
             tempIndex = html.IndexOf("lblWeight", cur);
-            if (tempIndex != -1 && float.TryParse(html.Extract(">", '<', out cur, tempIndex), out var weightR))
+            if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var weightR))
                 result.Weight_R = weightR;
             // 肺活量
             tempIndex = html.IndexOf("lblVitalCapacity", cur);
@@ -184,7 +184,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
             (result.Meter50_RS, result.Meter50_WS) = SetScore(html, "lblFiftyMeterRace", ref cur);
             // 坐位体前屈
             tempIndex = html.IndexOf("lblSitAndReach", cur);
-            if (tempIndex != -1 && float.TryParse(html.Extract(">", '<', out cur, tempIndex), out var sitR))
+            if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var sitR))
                 result.SitAndReach_R = sitR;
             (result.SitAndReach_RS, result.SitAndReach_WS) = SetScore(html, "lblSitAndReach", ref cur);
             // 立定跳远
@@ -245,7 +245,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
             (result.RoundTrip_RS, result.RoundTrip_WS) = SetScore(html, "lblShuttleRun", ref cur);
             // 加权总分
             tempIndex = html.IndexOf("lblTotalScore", cur);
-            if (tempIndex != -1 && float.TryParse(html.Extract(">", '<', out cur, tempIndex), out var ws))
+            if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var ws))
                 result.Score = ws;
             return result;
         }
@@ -255,14 +255,14 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
             return null;
         }
 
-        static (int Raw, float Weighted) SetScore(string html, string find, ref int cur)
+        static (int Raw, decimal Weighted) SetScore(string html, string find, ref int cur)
         {
             var tempIndex = html.IndexOf(find + "_Score", cur);
-            (int Raw, float Weighted) result = new();
+            (int Raw, decimal Weighted) result = new();
             if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var rs))
                 result.Raw = rs;
             tempIndex = html.IndexOf(find + "_SingleScore", cur);
-            if (tempIndex != -1 && float.TryParse(html.Extract(">", '<', out cur, tempIndex), out var ws))
+            if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var ws))
                 result.Weighted = ws;
             return result;
         }

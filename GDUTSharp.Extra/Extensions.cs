@@ -357,7 +357,7 @@ public static class Extensions
         /// <returns>
         /// gpa 是平均学分绩点，范围在 0.0-5.0，averageGrade 是平均学业成绩，范围在 0.0-100.0
         /// </returns>
-        public async Task<(List<CourseScore> term1Score, List<CourseScore> term2Score, float gpa, float averageGrade)> GetGPAAndAverageGrade(CookieContainer cookies, int year, CancellationToken token = default)
+        public async Task<(List<CourseScore> term1Score, List<CourseScore> term2Score, decimal gpa, decimal averageGrade)> GetGPAAndAverageGrade(CookieContainer cookies, int year, CancellationToken token = default)
         {
             Term term = new(year, TermPeriod.First);
             var scores1 = await services.GetCourseScore(cookies, term, token);
