@@ -24,10 +24,6 @@ public static partial class Log
     [LoggerMessage(LogLevel.Error, "尝试 {Target} 时抛出异常。")]
     public static partial void TryFailed(ILogger logger, string? target, Exception? ex);
 
-    /// <summary>未登录或登录状态失效</summary>
-    [LoggerMessage(LogLevel.Error, "未登录或登录状态失效")]
-    public static partial void LoginStatusInvalid(ILogger logger);
-
     /// <summary>尝试获取验证码时抛出异常</summary>
     [LoggerMessage(LogLevel.Error, "尝试获取验证码时抛出异常。")]
     public static partial void GetVertificationCodeFailed(ILogger logger, Exception? ex);

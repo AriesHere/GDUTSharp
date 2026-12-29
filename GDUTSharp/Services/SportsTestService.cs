@@ -36,24 +36,16 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.SportsTestPersonal);
             using var response = await _client.SendAsync(cookies, request, false, token);
-            if (response.StatusCode is HttpStatusCode.Found)
+            var content = await response.Content.ReadAsStringAsync(token);
+            List<string> result = [];
+            var temp = content.Extract("<a lay-href=\"PHTest_StudentScore.aspx\">", '年', out var cur);
+            if (temp.Length == 4) result.Add(temp);
+            while(content.IndexOf("HistoryYears", cur) is var index && index != -1)
             {
-                Log.LoginStatusInvalid(_logger);
-                return null;
-            }
-            else
-            {
-                var content = await response.Content.ReadAsStringAsync(token);
-                List<string> result = [];
-                var temp = content.Extract("<a lay-href=\"PHTest_StudentScore.aspx\">", '年', out var cur);
+                temp = content.Extract("HistoryYears", '"', out cur, index);
                 if (temp.Length == 4) result.Add(temp);
-                while(content.IndexOf("HistoryYears", cur) is var index && index != -1)
-                {
-                    temp = content.Extract("HistoryYears", '"', out cur, index);
-                    if (temp.Length == 4) result.Add(temp);
-                }
-                return result;
             }
+            return result;
         }
         catch (Exception e)
         {

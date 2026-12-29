@@ -129,6 +129,9 @@ public static class GSConst
     /// <summary>个人主页</summary>
     public const string SportsTestPersonal = "http://tzcs.gdut.edu.cn/Src/PlatForm/Personal/Index.aspx";
 
+    /// <summary>当年成绩</summary>
+    public const string SportsTestCurrent = "http://tzcs.gdut.edu.cn/Src/PlatForm/Personal/PHTest_StudentScore.aspx";
+
     /// <summary>历史成绩</summary>
     /// <remarks>在末尾补上年份，如“2026”</remarks>
     public const string SportsTestScore = "http://tzcs.gdut.edu.cn/Src/PlatForm/Personal/PHTest_StudentScore_H.aspx?DataYear=";
