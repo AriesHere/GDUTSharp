@@ -20,8 +20,6 @@ public enum AuthServices
     TeachingAffairsOffice,
     /// <summary>图书馆</summary>
     Library,
-    /// <summary>融合门户</summary>
-    Ehall,
 }
 
 /// <summary>从教学管理系统导出的课程数据文件类型</summary>

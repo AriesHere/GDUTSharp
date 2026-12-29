@@ -135,20 +135,6 @@ public static class GSConst
 
     #endregion
 
-    #region 融合门户
-
-    public const string EhallIndex = "https://ehall.gdut.edu.cn/index.html";
-
-    public const string EhallLogin = "https://ehall.gdut.edu.cn/login?portalService=https%3A%2F%2Fehall.gdut.edu.cn%2Findex.html%23%2F";
-
-    public const string EhallPageView = "https://ehall.gdut.edu.cn/getPageInfo";
-
-    /// <summary>获取数据</summary>
-    /// <remarks>将 {0} 替换为 cardWid </remarks>
-    public const string EhallGetData = "https://ehall.gdut.edu.cn/execCardMethod/{0}/CUS_CARD_MYDATA";
-
-    #endregion
-
     #region 教务处
 
     /// <remarks>用于检查登录状态</remarks>

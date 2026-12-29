@@ -3,9 +3,10 @@
 受 [gdutday/gdutday-wechat3.0-java](https://github.com/gdutday/gdutday-wechat3.0-java) 启发而开发的一个从广东工业大学各系统中获取数据的 C# 库  
 目前仅支持本科生相关的部分  
 
-## 功能
+使用指南: [docs/Guidance.md](docs/Guidance.md)  
+开发计划: [docs/TODO.md](docs/TODO.md)  
 
-开发计划: [TODO](docs/TODO.md)
+## 功能
 
 GDUTSharp (保证支持 AOT):
 - 统一认证中心：`登录与注销`
@@ -13,7 +14,6 @@ GDUTSharp (保证支持 AOT):
 - 图书馆：`每日推荐` `当前借阅与借阅历史`
 - 通知公文网：`通知数据` `通知查询`
 - 体质测试平台：`体测成绩`
-- 融合门户（即将取消支持）：`校园卡余额与卡号` `校园网余额与剩余月数`
 - 教务处：`空教室查询`
 - 其它：`绩点计算`
 

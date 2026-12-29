@@ -5,7 +5,11 @@ namespace GDUTSharp.Interfaces;
 
 /// <summary>通知简讯网</summary>
 /// <remarks>
-/// 首次使用时需要先调用 <see cref="Preprocess"/> 获取各分类的 id，之后再调用 <see cref="GetNoticeCollection"/> 获取对应分类的通知列表
+/// 首次使用时需要先调用 <see cref="Preprocess"/> 获取各分类的 id（同时也会设置 Cookies，若无此步，
+/// 则无法获取通知数据），之后再调用 <see cref="GetNoticeCollection"/> 获取对应分类的通知列表
+/// <para>
+/// 注意：主分类并不对应通知公文网上的栏目。此外由于无法找到足够优雅的实现，也不会添加对此的支持<br/>
+/// </para>
 /// </remarks>
 public interface INoticeService
 {
@@ -13,9 +17,21 @@ public interface INoticeService
 
     /// <summary>预处理</summary>
     /// <remarks>
-    /// 由于通知公文网的特殊性，无法单独获取各分类信息
-    /// 必须先进行预处理，获得各分类的 id
+    /// 由于通知公文网的特殊性，无法单独获取各分类信息，必须先进行预处理，获得各分类的 id<br/>
     /// </remarks>
+    /// <returns>
+    /// 主分类中会包含以下分类的 id：
+    /// <list type="bullet">
+    ///   <item>校内通知</item>
+    ///   <item>公示公告</item>
+    ///   <item>部处简讯</item>
+    ///   <item>学院简讯</item>
+    ///   <item>招标公告</item>
+    ///   <item>招标结果</item>
+    ///   <item>学校公文</item>
+    ///   <item>旧公文网</item>
+    /// </list>
+    /// </returns>
     public Task<(Dictionary<string, string> MainCategories, Dictionary<string, string> SubCategories)?> Preprocess(CancellationToken token = default);
 
     /// <summary>

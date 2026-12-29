@@ -55,7 +55,6 @@ public class AuthService(ILogger<AuthService> logger, ICommonClient client) : IA
         AuthServices.AcademicAffairs => GSConst.AuthServerAuth + GSConst.AcademicAffairsUnderLogin,
         AuthServices.TeachingAffairsOffice => GSConst.AuthServerAuth + GSConst.TeachingAffairOfficeLogin,
         AuthServices.Library => GSConst.AuthServerAuth + GSConst.LibraryLogin,
-        AuthServices.Ehall => GSConst.AuthServerAuth + GSConst.EhallLogin,
         AuthServices.AuthServer or _ => GSConst.AuthServerLogin,
     };
 
