@@ -20,14 +20,16 @@ public interface ISportsTestService
     /// </remarks>
     public Task<bool> Login(CookieContainer cookies, LoginInfo loginInfo, CancellationToken token = default);
 
-    /// <summary>获取可用的年份（即应当有体测成绩的年份）</summary>
-    /// <remarks>
-    /// 成绩录入需要时间，因此最新一年可能需要过一段时间才能通过 <see cref="GetScore(string)"/>
-    /// 获得有效数据，但它仍会被包含在返回结果中
-    /// </remarks>
-    public Task<List<string>?> GetYears(CookieContainer cookies, CancellationToken token = default);
-
     /// <summary>获取特定年份的体测成绩</summary>
+    /// <remarks>
+    /// 成绩录入需要时间，因此最新一年可能需要过一段时间才能获得当年成绩数据。
+    /// <para>
+    /// 当<b>**且仅当**</b> <paramref name="year"/> 为 null 时获取的是当年的成绩。<br/>
+    /// 仅 <paramref name="year"/> 为 null 时，返回结果中的 AvaliableYear 才有其它年份，
+    /// 否则只有当年年份，AvaliableYear[0] 必定是当年年份<br/>
+    /// AvaliableYear 中的数据是从晚到早的，即 ["2026", "2025", "2024"]
+    /// </para>
+    /// </remarks>
     /// <param name="year">四位数年份，如“2026”</param>
-    public Task<SportsTestScore?> GetScore(CookieContainer cookies, string year, CancellationToken token = default);
+    public Task<(SportsTestScore Score, List<string> AvaliableYear)?> GetScore(CookieContainer cookies, string? year = null, CancellationToken token = default);
 }

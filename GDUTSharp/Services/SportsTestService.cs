@@ -30,30 +30,6 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
         }
     }
 
-    public virtual async Task<List<string>?> GetYears(CookieContainer cookies, CancellationToken token = default)
-    {
-        try
-        {
-            using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.SportsTestPersonal);
-            using var response = await _client.SendAsync(cookies, request, false, token);
-            var content = await response.Content.ReadAsStringAsync(token);
-            List<string> result = [];
-            var temp = content.Extract("<a lay-href=\"PHTest_StudentScore.aspx\">", '年', out var cur);
-            if (temp.Length == 4) result.Add(temp);
-            while(content.IndexOf("HistoryYears", cur) is var index && index != -1)
-            {
-                temp = content.Extract("HistoryYears", '"', out cur, index);
-                if (temp.Length == 4) result.Add(temp);
-            }
-            return result;
-        }
-        catch (Exception e)
-        {
-            Log.TryFailed(_logger, "获取有体测成绩的年份", e);
-            return null;
-        }
-    }
-
     public virtual async Task<bool> Login(CookieContainer cookies, LoginInfo loginInfo, CancellationToken token = default)
     {
         HttpRequestMessage? request = null;
@@ -133,21 +109,24 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
         }
     }
 
-    public virtual async Task<SportsTestScore?> GetScore(CookieContainer cookies, string year, CancellationToken token = default)
+    public virtual async Task<(SportsTestScore Score, List<string> AvaliableYear)?> GetScore(CookieContainer cookies, string? year = null, CancellationToken token = default)
     {
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, GSConst.SportsTestScore + year);
+            var isLatest = year is null;
+            using var request = new HttpRequestMessage(HttpMethod.Get, isLatest ? GSConst.SportsTestCurrent : GSConst.SportsTestScore + year);
             using var response = await _client.SendAsync(cookies, request, false, token);
             var html = await response.Content.ReadAsStringAsync(token);
             var cur = html.IndexOf("未查询到该学生ID");
             if (cur != -1) return null;   // 检查是否有成绩
-            cur = 0;
+            List<string> avaliableYears = [];
+            cur = html.IndexOf("年体测");
+            avaliableYears.Add(html[(cur - 4)..cur]);
             SportsTestScore result = new()
             {
                 StudentName = html.Extract("<span id=\"lblStudentName\">", '<', out cur, cur),
                 StudentId = html.Extract("<span id=\"lblStudentNO\">", '<', out cur, cur),
-                Year = html.Extract("<br/>", '年', out cur, cur)    // 虽然输入了一个 year，但是以防万一，以返回结果为准
+                Year = avaliableYears[0],
             };
             // 身高体重
             var tempIndex = html.IndexOf("lblHeight", cur);
@@ -193,12 +172,12 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
             tempIndex = html.IndexOf("lblChinning", cur);
             if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var pullR))
                 result.PullUp_R = pullR;
-            (result.PullUp_RS, result.PullUp_WS) = SetScore(html, "lblRopeSkipping", ref cur);
+            (result.PullUp_RS, result.PullUp_WS) = SetScore(html, "lblChinning", ref cur);
             // 仰卧起坐
             tempIndex = html.IndexOf("lblSitUps", cur);
             if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var upR))
                 result.SitUp_R = upR;
-            (result.SitUp_RS, result.SitUp_WS) = SetScore(html, "lblRopeSkipping", ref cur);
+            (result.SitUp_RS, result.SitUp_WS) = SetScore(html, "lblSitUps", ref cur);
             // 千米跑
             tempIndex = html.IndexOf("lblKiloMeterRace", cur);
             if (tempIndex != -1)
@@ -210,7 +189,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
                     result.Meter1k_R = t.Length == 2 ? new(0, int.Parse(t[0]), int.Parse(t[1])) : new(0, int.Parse(t[0]));
                 }
             }
-            (result.Meter1k_RS, result.Meter1k_WS) = SetScore(html, "lblRopeSkipping", ref cur);
+            (result.Meter1k_RS, result.Meter1k_WS) = SetScore(html, "lblKiloMeterRace", ref cur);
             // 800 米跑
             tempIndex = html.IndexOf("lblEightHundredMeterRace", cur);
             if (tempIndex != -1)
@@ -239,7 +218,13 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
             tempIndex = html.IndexOf("lblTotalScore", cur);
             if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var ws))
                 result.Score = ws;
-            return result;
+            while(isLatest)
+            {
+                cur = html.IndexOf("年体测", cur) + 1;
+                if (cur == 0) break;
+                avaliableYears.Add(html[(cur - 5)..(cur - 1)]);
+            }
+            return (result, avaliableYears);
         }
         catch (Exception e)
         {
@@ -251,6 +236,11 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
         {
             var tempIndex = html.IndexOf(find + "_Score", cur);
             (int Raw, decimal Weighted) result = new();
+            //if (tempIndex != -1)
+            //{
+            //    var content = html.Extract(">", '<', out cur, tempIndex);
+            //    content = content[(content.LastIndexOf('>') + 1)..^0];
+            //}
             if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var rs))
                 result.Raw = rs;
             tempIndex = html.IndexOf(find + "_SingleScore", cur);
