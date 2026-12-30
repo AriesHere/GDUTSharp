@@ -137,10 +137,7 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
             if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var weightR))
                 result.Weight_R = weightR;
             // 肺活量
-            tempIndex = html.IndexOf("lblVitalCapacity", cur);
-            if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var lungR))
-                result.VitalCapacity_R = lungR;
-            (result.VitalCapacity_RS, result.VitalCapacity_WS) = SetScore(html, "lblVitalCapacity", ref cur);
+            (result.VitalCapacity_R, result.VitalCapacity_RS, result.VitalCapacity_WS) = GetData(html, "lblVitalCapacity", ref cur);
             // 50米跑
             tempIndex = html.IndexOf("lblFiftyMeterRace", cur);
             if (tempIndex != -1)
@@ -153,67 +150,23 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
                 }
             }
             (result.Meter50_RS, result.Meter50_WS) = SetScore(html, "lblFiftyMeterRace", ref cur);
+            (result.Meter50_R, result.Meter50_RS, result.Meter50_WS) = GetDataWithTime(html, "lblFiftyMeterRace", ref cur);
             // 坐位体前屈
-            tempIndex = html.IndexOf("lblSitAndReach", cur);
-            if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var sitR))
-                result.SitAndReach_R = sitR;
-            (result.SitAndReach_RS, result.SitAndReach_WS) = SetScore(html, "lblSitAndReach", ref cur);
+            (result.SitAndReach_R, result.SitAndReach_RS, result.SitAndReach_WS) = GetData(html, "lblSitAndReach", ref cur);
             // 立定跳远
-            tempIndex = html.IndexOf("lblLongJump", cur);
-            if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var jumpR))
-                result.StandingLongJump_R = jumpR;
-            (result.StandingLongJump_RS, result.StandingLongJump_WS) = SetScore(html, "lblLongJump", ref cur);
+            (result.StandingLongJump_R, result.StandingLongJump_RS, result.StandingLongJump_WS) = GetData(html, "lblLongJump", ref cur);
             // 跳绳
-            tempIndex = html.IndexOf("lblRopeSkipping", cur);
-            if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var ropeR))
-                result.RopeSkipping_R = ropeR;
-            (result.RopeSkipping_RS, result.RopeSkipping_WS) = SetScore(html, "lblRopeSkipping", ref cur);
+            (result.RopeSkipping_R, result.RopeSkipping_RS, result.RopeSkipping_WS) = GetData(html, "lblRopeSkipping", ref cur);
             // 引体向上
-            tempIndex = html.IndexOf("lblChinning", cur);
-            if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var pullR))
-                result.PullUp_R = pullR;
-            (result.PullUp_RS, result.PullUp_WS) = SetScore(html, "lblChinning", ref cur);
+            (result.PullUp_R, result.PullUp_RS, result.PullUp_WS) = GetData(html, "lblChinning", ref cur);
             // 仰卧起坐
-            tempIndex = html.IndexOf("lblSitUps", cur);
-            if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var upR))
-                result.SitUp_R = upR;
-            (result.SitUp_RS, result.SitUp_WS) = SetScore(html, "lblSitUps", ref cur);
+            (result.SitUp_R, result.SitUp_RS, result.SitUp_WS) = GetData(html, "lblSitUps", ref cur);
             // 千米跑
-            tempIndex = html.IndexOf("lblKiloMeterRace", cur);
-            if (tempIndex != -1)
-            {
-                var r = html.Extract(">", '<', out cur, tempIndex);
-                if (r.Length > 0)
-                {
-                    var t = r.Split('.');
-                    result.Meter1k_R = t.Length == 2 ? new(0, int.Parse(t[0]), int.Parse(t[1])) : new(0, int.Parse(t[0]));
-                }
-            }
-            (result.Meter1k_RS, result.Meter1k_WS) = SetScore(html, "lblKiloMeterRace", ref cur);
+            (result.Meter1k_R, result.Meter1k_RS, result.Meter1k_WS) = GetDataWithTime(html, "lblKiloMeterRace", ref cur);
             // 800 米跑
-            tempIndex = html.IndexOf("lblEightHundredMeterRace", cur);
-            if (tempIndex != -1)
-            {
-                var r = html.Extract(">", '<', out cur, tempIndex);
-                if (r.Length > 0)
-                {
-                    var t = r.Split('.');
-                    result.Meter800_R = t.Length == 2 ? new(0, int.Parse(t[0]), int.Parse(t[1])) : new(0, int.Parse(t[0]));
-                }
-            }
-            (result.Meter800_RS, result.Meter800_WS) = SetScore(html, "lblEightHundredMeterRace", ref cur);
+            (result.Meter800_R, result.Meter800_RS, result.Meter800_WS) = GetDataWithTime(html, "lblEightHundredMeterRace", ref cur);
             // 50米×8往返跑
-            tempIndex = html.IndexOf("lblShuttleRun", cur);
-            if (tempIndex != -1)
-            {
-                var r = html.Extract(">", '<', out cur, tempIndex);
-                if (r.Length > 0)
-                {
-                    var t = r.Split('.');
-                    result.RoundTrip_R = t.Length == 2 ? new(0, int.Parse(t[0]), int.Parse(t[1])) : new(0, int.Parse(t[0]));
-                }
-            }
-            (result.RoundTrip_RS, result.RoundTrip_WS) = SetScore(html, "lblShuttleRun", ref cur);
+            (result.RoundTrip_R, result.RoundTrip_RS, result.RoundTrip_WS) = GetDataWithTime(html, "lblShuttleRun", ref cur);
             // 加权总分
             tempIndex = html.IndexOf("lblTotalScore", cur);
             if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var ws))
@@ -231,22 +184,52 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
             Log.TryFailed(_logger, "获取体测成绩", e);
             return null;
         }
-
-        static (int Raw, decimal Weighted) SetScore(string html, string find, ref int cur)
-        {
-            var tempIndex = html.IndexOf(find + "_Score", cur);
-            (int Raw, decimal Weighted) result = new();
-            //if (tempIndex != -1)
-            //{
-            //    var content = html.Extract(">", '<', out cur, tempIndex);
-            //    content = content[(content.LastIndexOf('>') + 1)..^0];
-            //}
-            if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var rs))
-                result.Raw = rs;
-            tempIndex = html.IndexOf(find + "_SingleScore", cur);
-            if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var ws))
-                result.Weighted = ws;
-            return result;
-        }
     }
+
+    #region 辅助方法
+
+    /// <summary>解析成绩</summary>
+    protected virtual (decimal RawScore, decimal WeightedScore) SetScore(string html, string find, ref int cur)
+    {
+        var tempIndex = html.IndexOf(find + "_Score", cur);
+        (int Raw, decimal Weighted) result = new();
+        if (tempIndex != -1 && int.TryParse(html.Extract(">", '<', out cur, tempIndex), out var rs))
+            result.Raw = rs;
+        tempIndex = html.IndexOf(find + "_SingleScore", cur);
+        if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var ws))
+            result.Weighted = ws;
+        return result;
+    }
+
+    /// <summary>解析数据</summary>
+    protected virtual (decimal Raw, decimal RawScore, decimal WeightedScore) GetData(string html, string find, ref int cur)
+    {
+        var tempIndex = html.IndexOf(find, cur);
+        if (tempIndex != -1 && decimal.TryParse(html.Extract(">", '<', out cur, tempIndex), out var r))
+        {
+            var (rs, ws) = SetScore(html, find, ref cur);
+            return (r, rs, ws);
+        }
+        else return default;
+    }
+
+    /// <summary>解析含时数据，其中 Raw 是“分秒”</summary>
+    protected virtual (TimeOnly Raw, decimal RawScore, decimal WeightedScore) GetDataWithTime(string html, string find, ref int cur)
+    {
+        var tempIndex = html.IndexOf(find, cur);
+        if (tempIndex != -1)
+        {
+            var content = html.Extract(">", '<', out cur, tempIndex);
+            if (content.Length > 0)
+            {
+                var t = content.Split('.');
+                TimeOnly r = t.Length == 2 ? new(0, int.Parse(t[0]), int.Parse(t[1])) : new(0, int.Parse(t[0]));
+                var (rs, ws) = SetScore(html, find, ref cur);
+                return (r, rs, ws);
+            }
+        }
+        return default;
+    }
+
+    #endregion
 }
