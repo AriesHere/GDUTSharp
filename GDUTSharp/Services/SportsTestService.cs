@@ -147,10 +147,9 @@ public class SportsTestService(ILogger<SportsTestService> logger, ICommonClient 
                 {
                     var t = r.Split('.');
                     result.Meter50_R = t.Length == 2 ? new(0, 0, int.Parse(t[0]), int.Parse(t[1])) : new(0, 0, int.Parse(t[0]));
+                    (result.Meter50_RS, result.Meter50_WS) = SetScore(html, "lblFiftyMeterRace", ref cur);
                 }
             }
-            (result.Meter50_RS, result.Meter50_WS) = SetScore(html, "lblFiftyMeterRace", ref cur);
-            (result.Meter50_R, result.Meter50_RS, result.Meter50_WS) = GetDataWithTime(html, "lblFiftyMeterRace", ref cur);
             // 坐位体前屈
             (result.SitAndReach_R, result.SitAndReach_RS, result.SitAndReach_WS) = GetData(html, "lblSitAndReach", ref cur);
             // 立定跳远
